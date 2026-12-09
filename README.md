@@ -49,6 +49,17 @@ lesson explains:
 Transcripts contain your code, data and secrets. Keep the intermediate files private, and review
 the output before you publish it.
 
+## How this repo is maintained
+
+This repo is **generated**. The knowledge base is written and updated in a private source
+repository, where the real project, client and channel names live. A publish script copies the
+chapters, the reader page, the skill and the pipeline scripts here, replaces those names with
+generic labels, and refuses to publish if any are left.
+
+So `docs/`, `skills/` and `tools/` are overwritten on every update. Corrections are welcome as
+issues or pull requests: they are applied in the source and come back here with the next publish.
+Only this README and the licence files are edited here directly.
+
 ## Notes
 
 Internal product, client and channel names are replaced by generic labels (`erp-port`, `ui-kit`,
