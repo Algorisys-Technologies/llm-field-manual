@@ -54,3 +54,7 @@ the output before you publish it.
 Internal product, client and channel names are replaced by generic labels (`erp-port`, `ui-kit`,
 `paint-app`, `hobby-os`, "a client project", ...). Library versions and behaviour are as observed
 in late 2026; check them against what you have installed, which is lesson one.
+
+## Licence
+
+Text: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code in `tools/`, `skills/` and the reader page: [MIT](LICENSE-MIT).
