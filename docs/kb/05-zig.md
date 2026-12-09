@@ -1,6 +1,13 @@
 # 05 · Zig
 
-> This chapter collects what the team learned writing Zig on a moving dev toolchain (Zig 0.18-dev, "master") across web-framework-port (a Rust-to-Zig web framework port), hobby-os-zig (an OS userland and Wayland compositor port), zig-regex (a regex engine) and a Zig teaching guide. Zig is a hard language for an LLM for two reasons. First, its rules changed fast between 0.13 and 0.18, and the model's memory is mostly pre-0.18, so it writes code that no longer compiles. Second, Zig has no borrow checker and no destructors, so the model ports Rust patterns that were safe under Rust's rules and become dangling pointers in Zig. The compiler catches the first class at once. The second class only shows up in safe-mode tests, VM runs or production. If you understand comptime, lazy analysis, result locations and allocator ownership, you can read the model's Zig and see these bugs before they run.
+> This chapter collects what the team learned writing Zig on a moving dev toolchain (Zig 0.18-dev, "master") across web-framework-port (a Rust-to-Zig web framework port), hobby-os-zig (an OS userland and Wayland compositor port), zig-regex (a regex engine) and a Zig teaching guide.
+>
+> Zig is a hard language for an LLM for two reasons:
+>
+> 1. **Its rules changed fast** between 0.13 and 0.18, and the model's memory is mostly pre-0.18, so it writes code that no longer compiles. The compiler catches this class at once.
+> 2. **Zig has no borrow checker and no destructors**, so the model ports Rust patterns that were safe under Rust's rules and become dangling pointers in Zig. This class only shows up in safe-mode tests, VM runs or production.
+>
+> If you understand comptime, lazy analysis, result locations and allocator ownership, you can read the model's Zig and see these bugs before they run.
 
 ## Mental models
 

@@ -1,6 +1,15 @@
 # 06 · Rust
 
-> This chapter covers Rust as the team used it: the hobby-os userland (a Wayland compositor, terminal, panel and init written from scratch), paint-native (an egui port of paint-app), the paint-app Tauri desktop shell, collab-docs/collab-notes (axum + Postgres + yrs collaboration servers), a private code-assistant server, an agent runtime, and a Rust teaching series. Rust's compiler catches whole classes of bugs, so the LLM's Rust usually fails loudly, not silently. The skill you need is reading those errors: knowing what ownership, `Send`, lifetimes and trait bounds are telling you, so you can steer the model to the right fix instead of a `.clone()` or `unsafe` that hides the problem. The other half of this chapter is what the compiler *cannot* check: crate APIs that moved since the model was trained, OS behaviour (file descriptors, poll, ttys), the browser security model in a webview, and authorisation logic.
+> This chapter covers Rust as the team used it:
+>
+> - the hobby-os userland (a Wayland compositor, terminal, panel and init written from scratch)
+> - paint-native (an egui port of paint-app) and the paint-app Tauri desktop shell
+> - collab-docs/collab-notes (axum + Postgres + yrs collaboration servers)
+> - a private code-assistant server, an agent runtime, and a Rust teaching series
+>
+> Rust's compiler catches whole classes of bugs, so the LLM's Rust usually fails loudly, not silently. The skill you need is reading those errors: knowing what ownership, `Send`, lifetimes and trait bounds are telling you, so you can steer the model to the right fix instead of a `.clone()` or `unsafe` that hides the problem.
+>
+> The other half of this chapter is what the compiler *cannot* check: crate APIs that moved since the model was trained, OS behaviour (file descriptors, poll, ttys), the browser security model in a webview, and authorisation logic.
 
 ## Mental models
 

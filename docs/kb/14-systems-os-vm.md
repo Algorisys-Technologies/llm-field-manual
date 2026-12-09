@@ -1,6 +1,16 @@
 # 14 · Systems: building an OS, VMs and low-level testing
 
-> This chapter collects what the team learned while building hobby-os (a Linux-based OS with its own init, display server and apps, later ported from Rust to Zig), and while driving QEMU virtual machines from test scripts. It covers the boot chain without a boot loader, immutable A/B system images, kernel configuration, drivers and firmware, sound and Wi-Fi bring-up, and above all how to write end-to-end VM tests that do not lie. An LLM agent writes kernel config fragments, QEMU command lines and test harnesses fluently. It is much weaker at knowing which of its assumptions the kernel silently dropped, which failure is the environment and which is the code, and when a "flaky" test is really a timing bug in the harness. The mental models below give you the ground truth to check it against.
+> This chapter collects what the team learned while building hobby-os (a Linux-based OS with its own init, display server and apps, later ported from Rust to Zig), and while driving QEMU virtual machines from test scripts. It covers:
+>
+> - the boot chain without a boot loader
+> - immutable A/B system images
+> - kernel configuration, drivers and firmware
+> - sound and Wi-Fi bring-up
+> - above all, how to write end-to-end VM tests that do not lie
+>
+> An LLM agent writes kernel config fragments, QEMU command lines and test harnesses fluently. It is much weaker at knowing which of its assumptions the kernel silently dropped, which failure is the environment and which is the code, and when a "flaky" test is really a timing bug in the harness.
+>
+> The mental models below give you the ground truth to check it against.
 
 ## Mental models
 

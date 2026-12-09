@@ -1,12 +1,16 @@
 # 08 · TypeScript, JavaScript and Node tooling
 
-> This chapter covers the layer between the TypeScript you write and the JavaScript that runs: the
-> type checker, the Vite dev server, Node's module resolver, bundlers and npm packaging, and the
-> runtime boundaries where types vanish. An LLM writes plausible TypeScript quickly. Most of the
-> bugs in this chapter were not in that code. They came from stale dev-server state, a module loaded
-> twice, a type check that never ran, a package that resolved differently for a consumer, or JSON
-> that lost its meaning on the wire. If you know these mechanisms, you can tell "the code is wrong"
-> from "the tool is showing me old code" quickly. That is most of the debugging work here.
+> This chapter covers the layer between the TypeScript you write and the JavaScript that runs: the type checker, the Vite dev server, Node's module resolver, bundlers and npm packaging, and the runtime boundaries where types vanish.
+>
+> An LLM writes plausible TypeScript quickly. Most of the bugs in this chapter were not in that code. They came from:
+>
+> - stale dev-server state
+> - a module loaded twice
+> - a type check that never ran
+> - a package that resolved differently for a consumer
+> - JSON that lost its meaning on the wire
+>
+> If you know these mechanisms, you can tell "the code is wrong" from "the tool is showing me old code" quickly. That is most of the debugging work here.
 
 ## Mental models
 

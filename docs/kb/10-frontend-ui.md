@@ -1,6 +1,16 @@
 # 10 · Frontend, UI, graphics and design tools
 
-> This chapter covers the browser side of the team's work: SolidJS and React reactivity, CSS layout and the cascade, theming and fonts, accessibility, browser testing, the zen-ui component library (four bindings plus an Angular port), canvas and WebGL rendering in the paint and vector editors (paint-app, vector-editor, paint-native), collaborative editing with Yjs and ProseMirror (collab-notes/collab-docs), canvas-rendered video (anim-engine), and the hobby-os Wayland display server. Frontend bugs are hard for an LLM to catch. Most of them produce no error. A wrong CSS token, a lost focus ring, a stale reactive read, a blank WebGL readback or a label that names nothing all compile, typecheck and often pass unit tests. The lessons below show how these failures work, so you can tell when the model's "it works" is only "it compiled", and so you know which measurement will show the truth.
+> This chapter covers the browser side of the team's work:
+>
+> - SolidJS and React reactivity, CSS layout and the cascade, theming and fonts, accessibility, browser testing
+> - the zen-ui component library (four bindings plus an Angular port)
+> - canvas and WebGL rendering in the paint and vector editors (paint-app, vector-editor, paint-native)
+> - collaborative editing with Yjs and ProseMirror (collab-notes/collab-docs)
+> - canvas-rendered video (anim-engine) and the hobby-os Wayland display server
+>
+> Frontend bugs are hard for an LLM to catch, because most of them produce no error. A wrong CSS token, a lost focus ring, a stale reactive read, a blank WebGL readback or a label that names nothing all compile, typecheck and often pass unit tests.
+>
+> The lessons below show how these failures work, so you can tell when the model's "it works" is only "it compiled", and so you know which measurement will show the truth.
 
 ## Mental models
 

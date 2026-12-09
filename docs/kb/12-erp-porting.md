@@ -1,14 +1,13 @@
 # 12 · ERP, accounting and porting a system from an upstream reference
 
-> This chapter covers two linked kinds of work. The first is porting: rebuilding an existing system
-> (ERPNext in Python, laravel/rust-framework in Rust, paint-app in TypeScript, a Wayland server in
-> Rust) in another language, while staying faithful to the original. The second is the accounting and
-> payroll domain that erp-port ports, where a small slip produces a wrong ledger, a wrong tax return or
-> a wrong payslip. An LLM writes plausible port code fast. It compiles, and its own tests pass. That
-> proves almost nothing, because the model wrote both the code and the expectations from the same
-> understanding. The lessons here show how to make the *reference* the judge: its running instance,
-> its tests, its data, and its exact conditions. They also show the accounting mechanisms you need to
-> know to judge the model's output.
+> This chapter covers two linked kinds of work:
+>
+> 1. **Porting:** rebuilding an existing system (ERPNext in Python, laravel/rust-framework in Rust, paint-app in TypeScript, a Wayland server in Rust) in another language, while staying faithful to the original.
+> 2. **Accounting and payroll,** the domain that erp-port ports, where a small slip produces a wrong ledger, a wrong tax return or a wrong payslip.
+>
+> An LLM writes plausible port code fast. It compiles, and its own tests pass. That proves almost nothing, because the model wrote both the code and the expectations from the same understanding.
+>
+> The lessons here show how to make the *reference* the judge: its running instance, its tests, its data, and its exact conditions. They also show the accounting mechanisms you need to know to judge the model's output.
 
 ## Mental models
 

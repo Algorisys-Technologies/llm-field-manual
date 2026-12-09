@@ -1,6 +1,14 @@
 # 02 · Verification and testing: proving it works
 
-> This chapter is about evidence. An LLM coding agent writes code fast and reports "tests pass" just as fast. Neither the code nor the report is proof. The lessons below come from about 390 real incidents across erp-port (a Go port of ERPNext), paint-app, zen-ui, vector-editor, browser-tools, web-framework-port, hobby-os, nl-to-sql, the video pipelines and several client projects. They show the same pattern again and again: a green result that meant nothing, a red result blamed on "flakiness" that was a real bug, or a real bug that only a different layer of testing could see. The goal is that you can look at a "done" claim, from yourself or from the model, and ask the right question: what exactly ran, could it have failed, and what is still unverified?
+> This chapter is about evidence. An LLM coding agent writes code fast and reports "tests pass" just as fast. Neither the code nor the report is proof.
+>
+> The lessons below come from about 390 real incidents across erp-port (a Go port of ERPNext), paint-app, zen-ui, vector-editor, browser-tools, web-framework-port, hobby-os, nl-to-sql, the video pipelines and several client projects. They show the same pattern again and again:
+>
+> - a green result that meant nothing
+> - a red result blamed on "flakiness" that was a real bug
+> - a real bug that only a different layer of testing could see
+>
+> The goal is that you can look at a "done" claim, from yourself or from the model, and ask the right question: **what exactly ran, could it have failed, and what is still unverified?**
 
 ## Mental models
 

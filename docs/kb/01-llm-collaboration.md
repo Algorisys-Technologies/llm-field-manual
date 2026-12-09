@@ -1,6 +1,23 @@
 # 01 · Working with an LLM coding agent
 
-> This chapter covers how to work with Claude Code as a collaborator over long, often unattended sessions: how to keep it grounded in the real code, how to tell real evidence from confident text, how far its autonomy should go, how to make work survive a lost context, and how to run several agents at once without them breaking each other. The lessons come from many real sessions across an ERP port, paint and vector tools, a UI component library, an OS, framework ports, video pipelines and client work. The same few failures repeat across every project. The model writes a plausible API that does not exist. It reports "green" for a run that tested nothing, or tested older code. It reads a short "continue" as broader permission than the user meant. It forgets a rule after its context is compacted. The fixes are also the same everywhere: read the installed source, make every check prove what it examined, write boundaries and state to disk, and keep irreversible steps with the human. If you learn the mechanisms here, you can judge the agent's output instead of trusting it.
+> This chapter covers how to work with Claude Code as a collaborator over long, often unattended sessions:
+>
+> - how to keep it grounded in the real code
+> - how to tell real evidence from confident text
+> - how far its autonomy should go
+> - how to make work survive a lost context
+> - how to run several agents at once without them breaking each other
+>
+> The lessons come from many real sessions across an ERP port, paint and vector tools, a UI component library, an OS, framework ports, video pipelines and client work. The same few failures repeat across every project:
+>
+> - The model writes a plausible API that does not exist.
+> - It reports "green" for a run that tested nothing, or tested older code.
+> - It reads a short "continue" as broader permission than the user meant.
+> - It forgets a rule after its context is compacted.
+>
+> The fixes are also the same everywhere: read the installed source, make every check prove what it examined, write boundaries and state to disk, and keep irreversible steps with the human.
+>
+> If you learn the mechanisms here, you can judge the agent's output instead of trusting it.
 
 ## Mental models
 

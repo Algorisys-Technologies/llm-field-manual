@@ -1,6 +1,16 @@
 # 17 · General engineering craft
 
-> This chapter is a mixed bag: lessons that do not belong to one stack but recur in every project. They cover graphics and geometry internals in the paint and vector tools, data modelling in the ERP and client apps, browser-platform traps, build and packaging on Linux, serving local LLMs behind a gateway, research techniques, and the discipline of proving that your own checks work. The common thread for someone coding with an LLM: the model produces plausible code and plausible claims fast, and the failures here are the ones that look fine until you check them against raw evidence (the real bytes, the real API, a check you have seen fail). Each lesson below names that evidence.
+> This chapter is a mixed bag: lessons that do not belong to one stack but recur in every project. They cover:
+>
+> - graphics and geometry internals in the paint and vector tools
+> - data modelling in the ERP and client apps
+> - browser-platform traps
+> - build and packaging on Linux
+> - serving local LLMs behind a gateway
+> - research techniques
+> - the discipline of proving that your own checks work
+>
+> The common thread for someone coding with an LLM: the model produces plausible code and plausible claims fast, and the failures here are the ones that look fine until you check them against raw evidence (the real bytes, the real API, a check you have seen fail). Each lesson below names that evidence.
 
 ## Mental models
 

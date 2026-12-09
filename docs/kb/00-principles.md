@@ -1,10 +1,10 @@
 # 00 · The principles: what 2,300 lessons have in common
 
-> About 100 projects were built with Claude Code: an ERP, paint and vector editors, a UI component
-> library, an OS, language ports, katas and video pipelines. The same few lessons came up again and
-> again in every stack. This chapter states them once, explains the mechanism behind each, and
-> points to the chapters where they show up in detail. Read this first. If you remember nothing else,
-> remember these.
+> About 100 projects were built with Claude Code: an ERP, paint and vector editors, a UI component library, an OS, language ports, katas and video pipelines. The same few lessons came up again and again in every stack.
+>
+> This chapter states them once, explains the mechanism behind each, and points to the chapters where they show up in detail.
+>
+> **Read this first.** If you remember nothing else, remember these.
 
 ---
 

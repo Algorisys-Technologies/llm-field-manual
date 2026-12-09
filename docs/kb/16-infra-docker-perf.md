@@ -1,13 +1,15 @@
 # 16 · Containers, infrastructure and performance
 
-> This chapter covers what happens when code leaves the editor: it runs in a container, behind a
-> proxy, on a machine shared with other work, and someone asks why it is slow. An LLM agent can
-> write a Dockerfile, a Caddy config or a "faster renderer" in minutes. The failures in this chapter
-> come from the gap between "the image built" and "the system behaves": a server that ignores
-> SIGTERM, redirects that downgrade to http behind TLS, a cleanup command that deleted other
-> people's volumes, and optimisations planned before anyone measured. The common thread is that
-> the built artifact and the real topology are the test subject, not the source tree, and that a
-> performance claim needs a measurement with a mechanism behind it.
+> This chapter covers what happens when code leaves the editor: it runs in a container, behind a proxy, on a machine shared with other work, and someone asks why it is slow.
+>
+> An LLM agent can write a Dockerfile, a Caddy config or a "faster renderer" in minutes. The failures in this chapter come from the gap between "the image built" and "the system behaves":
+>
+> - a server that ignores SIGTERM
+> - redirects that downgrade to http behind TLS
+> - a cleanup command that deleted other people's volumes
+> - optimisations planned before anyone measured
+>
+> The common thread is that the built artifact and the real topology are the test subject, not the source tree, and that a performance claim needs a measurement with a mechanism behind it.
 
 ## Mental models
 

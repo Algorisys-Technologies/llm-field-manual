@@ -1,6 +1,15 @@
 # 04 · Git, releases, packages and CI
 
-> This chapter covers how changes leave a developer's machine: staging and committing exactly what you mean, moving branches without losing work, rewriting history, publishing repos, shipping releases, publishing packages to npm, managing dependencies, and running CI pipelines. These are the places where an LLM agent's habits do the most damage. `git add -A` sweeps in someone else's files. A "successful" `npm publish` is reported as done before anyone can install it. A version bump is called a release. A branch switch under a running dev server blanks every page. The lessons come from about 200 entries across nearly every project. The same few mechanisms recur: what a commit and a ref really are, what a fast-forward proves, what `.gitignore` does and does not do, and why "the command exited 0" is not "the user can see it".
+> This chapter covers how changes leave a developer's machine: staging and committing exactly what you mean, moving branches without losing work, rewriting history, publishing repos, shipping releases, publishing packages to npm, managing dependencies, and running CI pipelines.
+>
+> These are the places where an LLM agent's habits do the most damage:
+>
+> - `git add -A` sweeps in someone else's files.
+> - A "successful" `npm publish` is reported as done before anyone can install it.
+> - A version bump is called a release.
+> - A branch switch under a running dev server blanks every page.
+>
+> The lessons come from about 200 entries across nearly every project. The same few mechanisms recur: what a commit and a ref really are, what a fast-forward proves, what `.gitignore` does and does not do, and why "the command exited 0" is not "the user can see it".
 
 ## Mental models
 

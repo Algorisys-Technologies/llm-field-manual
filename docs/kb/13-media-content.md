@@ -1,13 +1,16 @@
 # 13 · Media and content pipelines: video, voice, YouTube
 
 > The team produces narrated courses, stick-figure stories, Shorts and demo videos from code:
-> scripts become TTS clips (ElevenLabs), scenes are rendered by anim-engine or canvas code, ffmpeg mixes
-> and joins, and a `publish.md` carries the title, description, chapters and captions to YouTube. A
-> companion site (browser-tools) adds SEO work. This chapter explains what is beneath those pipelines:
-> containers and streams, stream copy versus re-encode, loudness, caption timing, TTS caches, and
-> speech-to-text. It matters for LLM-assisted work because the model can neither watch nor hear the
-> output. It can only measure it. Every lesson here is a way to turn "it rendered" into checked
-> facts, to spend paid TTS credits once, and to keep what the video *says* true.
+>
+> - scripts become TTS clips (ElevenLabs)
+> - scenes are rendered by anim-engine or canvas code
+> - ffmpeg mixes and joins
+> - a `publish.md` carries the title, description, chapters and captions to YouTube
+> - a companion site (browser-tools) adds SEO work
+>
+> This chapter explains what is beneath those pipelines: containers and streams, stream copy versus re-encode, loudness, caption timing, TTS caches, and speech-to-text.
+>
+> It matters for LLM-assisted work because the model can neither watch nor hear the output. It can only measure it. Every lesson here is a way to turn "it rendered" into checked facts, to spend paid TTS credits once, and to keep what the video *says* true.
 
 ## Mental models
 

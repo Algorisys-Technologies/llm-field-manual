@@ -1,13 +1,18 @@
 # 11 · Databases, data and backend design
 
-> This chapter covers what happens below the API: transactions, locks, SQL dialects, migrations,
-> seeds, test databases, and the security boundaries around data. These lessons come from an ERP port
-> (erp-port), a Laravel-in-Zig framework (web-framework-port), an NL-to-SQL product (nl-to-sql), a CRDT
-> document server (collab-notes, collab-docs), several Postgres-backed services and a regulated client app. An
-> LLM writes SQL and handlers that look right and pass a happy-path test. The bugs here only show up
-> under concurrency, on a second database engine, on an empty or a real database, after a rollback,
-> or when someone attacks the system. Knowing the mechanisms lets you ask the right "what if" before
-> production asks it for you.
+> This chapter covers what happens below the API: transactions, locks, SQL dialects, migrations, seeds, test databases, and the security boundaries around data.
+>
+> These lessons come from an ERP port (erp-port), a Laravel-in-Zig framework (web-framework-port), an NL-to-SQL product (nl-to-sql), a CRDT document server (collab-notes, collab-docs), several Postgres-backed services and a regulated client app.
+>
+> An LLM writes SQL and handlers that look right and pass a happy-path test. The bugs here only show up:
+>
+> - under concurrency
+> - on a second database engine
+> - on an empty or a real database
+> - after a rollback
+> - when someone attacks the system
+>
+> Knowing the mechanisms lets you ask the right "what if" before production asks it for you.
 
 ## Mental models
 

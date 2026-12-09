@@ -1,12 +1,19 @@
 # 09 · Python, .NET and Elixir
 
-> This chapter collects lessons from three runtimes the team uses around its main stacks. Python is
-> the glue: edit scripts, video rendering, VM test harnesses, builds. C#/.NET runs an RPA experiment
-> and tutorial series. Elixir runs katas and an SDK. The biggest single theme is not a language
-> feature at all: it is how an LLM agent edits code with Python scripts, and how those scripts fail
-> silently or half-way. The rest are runtime mechanisms that a model's memory often gets wrong: how
-> Python finds modules, which exceptions a handler really catches, how C# picks the type of an
-> expression, and how toolchain versions must be pinned together.
+> This chapter collects lessons from three runtimes the team uses around its main stacks:
+>
+> - **Python** is the glue: edit scripts, video rendering, VM test harnesses, builds.
+> - **C#/.NET** runs an RPA experiment and tutorial series.
+> - **Elixir** runs katas and an SDK.
+>
+> The biggest single theme is not a language feature at all: it is how an LLM agent edits code with Python scripts, and how those scripts fail silently or half-way.
+>
+> The rest are runtime mechanisms that a model's memory often gets wrong:
+>
+> - how Python finds modules
+> - which exceptions a handler really catches
+> - how C# picks the type of an expression
+> - how toolchain versions must be pinned together
 
 ## Mental models
 

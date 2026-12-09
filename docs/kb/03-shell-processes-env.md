@@ -1,14 +1,17 @@
 # 03 · Shell, processes and the dev environment
 
-> This chapter covers the layer every coding agent works through: the shell, the processes it
-> starts, the ports and files those processes hold, and the machine they share with other
-> projects and other agent sessions. Most of the lessons here are not about any one language.
-> They are about how a shell decides success, how a process is identified, how text passes
-> through quoting layers, and how long jobs outlive (or fail to outlive) the session that started
-> them. An LLM agent runs hundreds of shell commands a day. It is fast at writing them and weak at
-> noticing when one lied. The single most repeated mistake in about 2,300 sessions,
-> `pkill -f` killing the agent's own shell, appears in more than ten projects. If you understand
-> the mechanisms below, you can read an agent's command and see the bug before it runs.
+> This chapter covers the layer every coding agent works through: the shell, the processes it starts, the ports and files those processes hold, and the machine they share with other projects and other agent sessions.
+>
+> Most of the lessons here are not about any one language. They are about:
+>
+> - how a shell decides success
+> - how a process is identified
+> - how text passes through quoting layers
+> - how long jobs outlive (or fail to outlive) the session that started them
+>
+> An LLM agent runs hundreds of shell commands a day. It is fast at writing them and weak at noticing when one lied. The single most repeated mistake in about 2,300 sessions, `pkill -f` killing the agent's own shell, appears in more than ten projects.
+>
+> If you understand the mechanisms below, you can read an agent's command and see the bug before it runs.
 
 ## Mental models
 

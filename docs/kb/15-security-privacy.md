@@ -1,6 +1,17 @@
 # 15 · Security and privacy
 
-> This chapter covers the security and privacy lessons from real sessions: secrets that an agent handles, CSRF and other cross-site attacks, input that looks trusted but is not, authorisation that lives in configuration, personal data in logs and lists, and the software supply chain. An LLM agent writes code fast and favours convenience. It widens a dev server's file root so one import works. It reads a `.env` to find one setting. It runs `npm install` on a package nobody has vetted. Most holes in these sessions came from such small steps, and most were caught by a review that sent real requests rather than reading code. To steer the agent you need the mechanisms underneath: who controls an input, which credentials the browser sends on its own, where secrets leak, and what a checksum or signature really proves.
+> This chapter covers the security and privacy lessons from real sessions:
+>
+> - secrets that an agent handles
+> - CSRF and other cross-site attacks
+> - input that looks trusted but is not
+> - authorisation that lives in configuration
+> - personal data in logs and lists
+> - the software supply chain
+>
+> An LLM agent writes code fast and favours convenience. It widens a dev server's file root so one import works. It reads a `.env` to find one setting. It runs `npm install` on a package nobody has vetted. Most holes in these sessions came from such small steps, and most were caught by a review that sent real requests rather than reading code.
+>
+> To steer the agent you need the mechanisms underneath: who controls an input, which credentials the browser sends on its own, where secrets leak, and what a checksum or signature really proves.
 
 ## Mental models
 
