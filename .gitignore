@@ -1,0 +1,6 @@
+digests/
+raw/
+chapters_in/
+entries.jsonl
+.playwright-mcp/
+*.log
