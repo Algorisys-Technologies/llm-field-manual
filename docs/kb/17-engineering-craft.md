@@ -44,13 +44,13 @@ Summaries drop exactly the evidence you need. A fetch tool that returns readable
 
 #### A check you have not seen fail proves nothing: plant a fault, revert the fix, or probe the rule
 
-**Seen in:** ui-kit (several times), hobby-os (several times), paint-app, vector-editor, an agent-product experiment
+**Seen in:** zen-ui (several times), hobby-os (several times), paint-app, vector-editor, an agent-product experiment
 
 **What happened:** Many forms of the same failure. A typecheck gate counted `grep -c " error"` over ANSI-coloured output and ignored the exit code; an Angular NG1010 error could hide behind it. Solid's lint never ran at all: ESLint 9 aborts without a flat config, and grepping for error lines returned nothing. After adding a `labelComponents` option, lint reported 0, which might have meant the rule had stopped firing. A Qt build guard grepped `config.summary` for a line format it never prints, and failed a good build (a 15-minute rebuild). A regression test for a radio-group bug first sat at a step where no radios existed, so it would always pass.
 
 **What's beneath:** See the first mental model. A detector's silence is only evidence if the detector can speak.
 
-**Fix:** Plant `export const __plant: number = "x";` in a lib file and a demo file and confirm typecheck exits non-zero for each. Lint a throwaway probe (`<label>Bare</label><input/><label uiFormLabel>Ok</label>`) under the new config (1 error) and the old one (2 errors). Revert only the fix (`git show HEAD:path > path` or `git stash push -- file`), rebuild and watch the test fail, then restore. Run a new guard once against a known-good output.
+**Fix:** Plant `export const __plant: number = "x";` in a lib file and a demo file and confirm typecheck exits non-zero for each. Lint a throwaway probe (`<label>Bare</label><input/><label zenFormLabel>Ok</label>`) under the new config (1 error) and the old one (2 errors). Revert only the fix (`git show HEAD:path > path` or `git stash push -- file`), rebuild and watch the test fail, then restore. Run a new guard once against a known-good output.
 
 **Rule:** Gate on exit codes, and show every new detector failing on a known-bad input before trusting its pass.
 
@@ -96,9 +96,9 @@ Summaries drop exactly the evidence you need. A fetch tool that returns readable
 
 #### Triage new lint findings by rule; fix, configure with a reason, never suppress wholesale
 
-**Seen in:** ui-kit (once)
+**Seen in:** zen-ui (once)
 
-**What happened:** Adding angular-eslint produced 51 errors: input renames, selector prefix and casing, and label-association on `<label><button uiCheckbox>`.
+**What happened:** Adding angular-eslint produced 51 errors: input renames, selector prefix and casing, and label-association on `<label><button zenCheckbox>`.
 
 **Fix:** Group findings by rule with `eslint -f json`; read each rule's source for its options (element selectors take kebab-case, attribute selectors camelCase; `label-has-associated-control` matches controls by tag, so add `button`, which HTML counts as labelable). Prefer fixes that also improve API parity (a `TValue` generic instead of `any`, which matches the React version). Reach 0 over 53 files, prove the inline-template rules fire, then run typecheck and tests.
 
@@ -148,7 +148,7 @@ Summaries drop exactly the evidence you need. A fetch tool that returns readable
 
 #### "Keep both" conflict resolution can create duplicate object keys, and the last one silently wins
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
 **What happened:** After a scripted cherry-pick of four agent ports, `app.ts` had two `imports:` keys in one `@Component`. The second won, dropping `Toaster`, and the build broke. A list in a script got a duplicated run of names, and a nav entry landed in the wrong position.
 
@@ -362,7 +362,7 @@ Summaries drop exactly the evidence you need. A fetch tool that returns readable
 
 #### When one component shows a subtle state bug, sweep every sibling for the pattern
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
 **What happened:** A number-field agent flagged its own workaround for review: it reached into Angular signal primitives to write a `model()` without emitting. The underlying bug: seeding a `linkedSignal` from `defaultValue` left the model at its initial value, so clearing a seeded field never emitted `valueChange`. Another fix found `[id]="id() ?? null"` writes the string "null" as a DOM property; a grep found 4 more components doing it.
 
@@ -398,7 +398,7 @@ Summaries drop exactly the evidence you need. A fetch tool that returns readable
 
 #### An SPA-fallback dev server hides missing assets; trust the stricter server
 
-**Seen in:** ui-kit (once)
+**Seen in:** zen-ui (once)
 
 **What happened:** The project's visual check reported 9 runtime 404s; the agent's own scratch server showed none, because it answered missing `.jpg` files with `index.html` and 200. The missing files were gitignored, generated preview thumbnails.
 
@@ -432,7 +432,7 @@ Summaries drop exactly the evidence you need. A fetch tool that returns readable
 
 #### The `hidden` attribute loses to any author `display` rule
 
-**Seen in:** ui-kit (once)
+**Seen in:** zen-ui (once)
 
 **What happened:** The vanilla radio group showed a dot on every option, unless the app loaded the optional reset stylesheet.
 
@@ -444,7 +444,7 @@ Summaries drop exactly the evidence you need. A fetch tool that returns readable
 
 #### Angular NG0950: a child read its required input before Angular set it
 
-**Seen in:** ui-kit (once)
+**Seen in:** zen-ui (once)
 
 **What happened:** The demo console showed a bare `NG0950` (production builds minify messages), and the spec did not reproduce it.
 
@@ -456,7 +456,7 @@ Summaries drop exactly the evidence you need. A fetch tool that returns readable
 
 #### Replace fixed sleeps in UI specs with retrying queries, and prove it under CPU load
 
-**Seen in:** ui-kit, browser-tools (several times)
+**Seen in:** zen-ui, browser-tools (several times)
 
 **What happened:** A form spec failed once in a 984-test run and passed alone 3 of 3 times. Its `settle()` was a fixed 60 ms timeout.
 
@@ -466,7 +466,7 @@ Summaries drop exactly the evidence you need. A fetch tool that returns readable
 
 #### Measure overlay geometry in a real browser and interpret odd numbers against the algorithm
 
-**Seen in:** ui-kit (once)
+**Seen in:** zen-ui (once)
 
 **What happened:** Popover and tooltip had to match Radix's side, align, offset, flip and arrow behaviour.
 

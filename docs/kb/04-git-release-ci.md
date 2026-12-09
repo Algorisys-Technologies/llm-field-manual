@@ -66,7 +66,7 @@ Many lessons here have the same shape as the shell lessons in chapter 03. `cmd ;
 
 #### In a dirty tree, dry-run the add, stage explicit paths, and read what is staged
 
-**Seen in:** a YouTube-content repo, erp-port, ui-kit, paint-app, a WordPress publishing project, a client project, a Linux course repo (across projects, many times)
+**Seen in:** a YouTube-content repo, erp-port, zen-ui, paint-app, a WordPress publishing project, a client project, a Linux course repo (across projects, many times)
 
 **What happened:** The user said "commit the series" in a repo that also held their own unrelated edits. Other sessions show the same failure in many forms. `go.work.sum` was changed by Go tooling. A browser test rewrote a tracked PNG on every run. `.repograph/graph.json` slipped into commits three times despite a standing rule. A `git submodule add` staged `.gitmodules` and the gitlink, and a later "docs" commit swept them in. In a WordPress publishing session, `git add` picked up four half-written files from parallel writers.
 
@@ -123,9 +123,9 @@ A replay tool must apply in dependency order. If the order is wrong, reset the s
 
 #### Gate the commit on the test exit code: `&&`, never `;`
 
-**Seen in:** vector-editor, ui-kit (several times)
+**Seen in:** vector-editor, zen-ui (several times)
 
-**What happened:** Claude chained `npm test ... ; git add ... && git commit`. Two tests failed, and Claude admitted "I committed before reading them". In ui-kit, a commit went in early because a check script did not stop on `check:strings` failing. In another run, `bun run check` stopped at a deliberately red `check:parity`, so four later checks never ran.
+**What happened:** Claude chained `npm test ... ; git add ... && git commit`. Two tests failed, and Claude admitted "I committed before reading them". In zen-ui, a commit went in early because a check script did not stop on `check:strings` failing. In another run, `bun run check` stopped at a deliberately red `check:parity`, so four later checks never ran.
 
 **What's beneath:** `;` runs the next command whatever happened. `&&` stops at the first failure, which is right for a commit gate but wrong for a report: checks after a known-red one are skipped and look as if they passed.
 
@@ -135,7 +135,7 @@ A replay tool must apply in dependency order. If the order is wrong, reset the s
 
 #### Know the pre-existing errors before judging a type check or lint run
 
-**Seen in:** erp-port, ui-kit CRM migration (several times)
+**Seen in:** erp-port, zen-ui CRM migration (several times)
 
 **What happened:** `tsc` printed four `vite.config.ts` errors next to new code. `gofmt -l` listed three files after an edit to a fourth. After a calendar swap in a CRM, `tsc` reported 124 errors.
 
@@ -153,7 +153,7 @@ Fix new errors, and errors on lines you touched. Leave the rest and say so. If t
 
 #### A commit message must describe what the commit contains
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
 **What happened:** An integration commit said "13 previews generated", but the previews are gitignored build output and were not in it.
 
@@ -207,9 +207,9 @@ Fix new errors, and errors on lines you touched. Leave the rest and say so. If t
 
 #### Ignore rules silently swallow files you wanted
 
-**Seen in:** a client project, ui-kit (several times)
+**Seen in:** a client project, zen-ui (several times)
 
-**What happened:** `.env.*` also ignored `dev/.env.example`, a template with placeholders only. In ui-kit, `*.tgz` is ignored, and the React and Solid tarballs had been force-added long ago. New tarballs for two more bindings were silently never tracked. The same repo ignores `*.md` and re-includes allowlisted paths, so a new review doc outside them would never be committed.
+**What happened:** `.env.*` also ignored `dev/.env.example`, a template with placeholders only. In zen-ui, `*.tgz` is ignored, and the React and Solid tarballs had been force-added long ago. New tarballs for two more bindings were silently never tracked. The same repo ignores `*.md` and re-includes allowlisted paths, so a new review doc outside them would never be committed.
 
 **What's beneath:** A force-added file stays tracked, so it hides the fact that the rule matches its siblings. `git add -A` skips ignored files with no warning. `git add -n` on a path that does not exist yet says "pathspec did not match", which is misleading: the file must exist for the dry run to answer.
 
@@ -259,7 +259,7 @@ Fix new errors, and errors on lines you touched. Leave the rest and say so. If t
 
 #### Move `main` only as a proven fast-forward
 
-**Seen in:** erp-port (every push), paint-app, browser-tools, anim-engine, ui-kit (across projects)
+**Seen in:** erp-port (every push), paint-app, browser-tools, anim-engine, zen-ui (across projects)
 
 **What happened:** The user often says "push, fast-forward and continue". `main` had once been left behind `dev`, so a feedback memory was saved: push `dev`, then `git push origin dev:main`. Merges of feature branches followed the same pattern.
 
@@ -324,9 +324,9 @@ git worktree remove "$S/wt"                 # delete a symlinked node_modules fi
 
 #### Merge parallel agent branches one at a time and compare test counts, not just "green"
 
-**Seen in:** a Zig regex library in hobby-os, ui-kit (several times)
+**Seen in:** a Zig regex library in hobby-os, zen-ui (several times)
 
-**What happened:** Four agent worktrees branched from one commit. Integrating them surfaced five failing tests in one branch, a rebase conflict in a hot file, a branch whose test step reported 6 tests instead of 166, a streaming adapter passing 902 cases but skipping 2,759, and a seed sweep that printed "failed command" for every seed. In ui-kit, two agents' constant-folding passes interleaved into a syntax error that got committed. An ESLint rule ended up with two `{ allowList }` option objects, and ESLint reads only the first.
+**What happened:** Four agent worktrees branched from one commit. Integrating them surfaced five failing tests in one branch, a rebase conflict in a hot file, a branch whose test step reported 6 tests instead of 166, a streaming adapter passing 902 cases but skipping 2,759, and a seed sweep that printed "failed command" for every seed. In zen-ui, two agents' constant-folding passes interleaved into a syntax error that got committed. An ESLint rule ended up with two `{ allowList }` option objects, and ESLint reads only the first.
 
 **What's beneath:** Each branch is green only against its own base. A lower test count can mean a build file dropped a test step, or a cache hit. High skip counts hide how little a feature is exercised. Config merges can be *structurally* wrong (duplicate keys or option objects) with no textual conflict. "failed command" is printed for passing Zig tests that write to stderr.
 
@@ -336,7 +336,7 @@ git worktree remove "$S/wt"                 # delete a symlinked node_modules fi
 
 #### Encode each merge failure you hit twice into the integration script
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
 **What happened:** Rounds of cherry-picking produced duplicate `imports:` keys, nav drift and stale worktrees. A helper script still had a commit ID hard-coded, so one family's commit got another's message. After one pick stopped, the loop carried on, and three families landed together uncommitted.
 
@@ -346,19 +346,19 @@ git worktree remove "$S/wt"                 # delete a symlinked node_modules fi
 
 #### "dev is behind main": tell merge commits and rewritten history apart from missing content
 
-**Seen in:** ui-kit, vector-editor, paint-app (several times)
+**Seen in:** zen-ui, vector-editor, paint-app (several times)
 
 **What happened:** GitHub showed `dev` hundreds of commits behind `main`. In vector-editor, two stale branches looked unmerged. In paint-app, `git branch -d` refused a branch that had just been fast-forwarded into `dev`.
 
-**What's beneath:** In ui-kit there were two causes. First, each release did `git merge --no-ff dev` on main, which creates a merge commit only on main, so dev fell one commit behind per release (45 of them). Second, 218 commits were a duplicate copy of history: dev had been rebased, so its commits got new hashes, while main kept the old ones. Tree hashes were identical, so no code was missing. `git merge-base --is-ancestor` misses squash or rebase merges. `git branch -d` also checks the branch's *upstream*, not only HEAD.
+**What's beneath:** In zen-ui there were two causes. First, each release did `git merge --no-ff dev` on main, which creates a merge commit only on main, so dev fell one commit behind per release (45 of them). Second, 218 commits were a duplicate copy of history: dev had been rebased, so its commits got new hashes, while main kept the old ones. Tree hashes were identical, so no code was missing. `git merge-base --is-ancestor` misses squash or rebase merges. `git branch -d` also checks the branch's *upstream*, not only HEAD.
 
-**Fix:** Compare `git rev-parse A^{tree} B^{tree}` and use `git cherry` for patch identity. In ui-kit: one `git merge --no-ff origin/main` into dev (0 files changed), then end each release with `git checkout dev && git merge --ff-only main`. For `-d`: prove it with `git merge-base --is-ancestor feat dev && git branch -D feat`.
+**Fix:** Compare `git rev-parse A^{tree} B^{tree}` and use `git cherry` for patch identity. In zen-ui: one `git merge --no-ff origin/main` into dev (0 files changed), then end each release with `git checkout dev && git merge --ff-only main`. For `-d`: prove it with `git merge-base --is-ancestor feat dev && git branch -D feat`.
 
 **Rule:** Behind/ahead counts measure ancestry. Check trees and patch identity before concluding work is missing, and never rewrite shared history without merging back.
 
 #### After an ambiguous push or a mid-pipeline failure, read the remote before retrying
 
-**Seen in:** erp-port, browser-tools, ui-kit (several times)
+**Seen in:** erp-port, browser-tools, zen-ui (several times)
 
 **What happened:** `git push` printed `! [remote rejected] dev -> dev (cannot lock ref ... is at b4abe8d but expected e4eaa88)`, yet the push had landed. In browser-tools, a publish script failed with "Could not resolve host: github.com" after typecheck, tests and build. Pushes chained with `&&` had hidden intermittent SSH failures in an earlier release.
 
@@ -426,11 +426,11 @@ git worktree remove "$S/wt"                 # delete a symlinked node_modules fi
 
 **Seen in:** erp-port (twice), a client project
 
-**What happened:** "Get the latest ui-kit": the update script's `git merge --ff-only` failed with "Not possible to fast-forward". The submodule's local branch had a commit that was a duplicate, with a different hash, of a change already upstream.
+**What happened:** "Get the latest zen-ui": the update script's `git merge --ff-only` failed with "Not possible to fast-forward". The submodule's local branch had a commit that was a duplicate, with a different hash, of a change already upstream.
 
 **What's beneath:** A submodule pin is a commit ID that every clone must be able to fetch. Pinning a local-only commit breaks every other checkout. Resetting a diverged branch throws away its unique commits unless something else references them.
 
-**Fix:** `git status -sb`, `git log origin/dev..HEAD`, `git cherry` and `git log --grep` to identify the local commits. Create a backup branch (`ui-dev-before-13.4.1`), then `git checkout --detach origin/dev`, rebuild and run all gates. Before committing the parent, `git branch -r --contains HEAD`. Tell teammates to run `git submodule update --init` and the build script, because a pull alone does not rebuild the vendored `dist`.
+**Fix:** `git status -sb`, `git log origin/dev..HEAD`, `git cherry` and `git log --grep` to identify the local commits. Create a backup branch (`zen-dev-before-13.4.1`), then `git checkout --detach origin/dev`, rebuild and run all gates. Before committing the parent, `git branch -r --contains HEAD`. Tell teammates to run `git submodule update --init` and the build script, because a pull alone does not rebuild the vendored `dist`.
 
 **Rule:** Never pin a submodule to a commit that is not on a remote, and never reset a diverged one without a named backup.
 
@@ -569,7 +569,7 @@ When a snapshot already holds the name, force-push the original's branches into 
 
 #### GitHub shows the default branch; npm shows the published tarball
 
-**Seen in:** ui-kit (once)
+**Seen in:** zen-ui (once)
 
 **What happened:** A "Live demo" README line was pushed to `dev`, but GitHub's home page did not show it.
 
@@ -583,9 +583,9 @@ When a snapshot already holds the name, force-push the original's branches into 
 
 #### "Ship it" is a written, gated pipeline, and each derived artifact is a checklist item
 
-**Seen in:** paint-app (nearly every session), vector-editor, browser-tools, anim-engine, ui-kit, erp-port (across projects)
+**Seen in:** paint-app (nearly every session), vector-editor, browser-tools, anim-engine, zen-ui, erp-port (across projects)
 
-**What happened:** Bumping `package.json` failed `whats-new.test.ts` ("the current version has a release note": expected true). In erp-port, `TestShippedApps` failed because the version in `metadata/app/core.json` did not match `frontend/package.json`. In anim-engine, a release went out without bumping the CDN pins in the docs, and a snapshot test failed in `prepublishOnly`. In ui-kit, `bun install` did not update the workspace versions in `bun.lock`.
+**What happened:** Bumping `package.json` failed `whats-new.test.ts` ("the current version has a release note": expected true). In erp-port, `TestShippedApps` failed because the version in `metadata/app/core.json` did not match `frontend/package.json`. In anim-engine, a release went out without bumping the CDN pins in the docs, and a snapshot test failed in `prepublishOnly`. In zen-ui, `bun install` did not update the workspace versions in `bun.lock`.
 
 **What's beneath:** A release touches many derived artifacts: version fields (often in two or more files), release notes, What's New, CHANGELOG, CDN pins, generated LLM guides, prerendered docs, the repo map, branch sync, the OSS mirror, npm, the live site. Skip one and you ship something inconsistent. The good repos turn each item into a failing test or check, so drift cannot pass silently. bun records each workspace package's own `version` in `bun.lock`, and `bun install` reports "no changes" because dependency resolution did not change.
 
@@ -613,7 +613,7 @@ curl -s "https://host/$js" | grep -oE '"0\.2[0-9]{2}\.[0-9]+"' | sort -V | tail 
 
 #### Verify a deploy by fetching what the user receives and grepping it for the change
 
-**Seen in:** paint-app, vector-editor, browser-tools, ui-kit, a Zig guide site (across projects)
+**Seen in:** paint-app, vector-editor, browser-tools, zen-ui, a Zig guide site (across projects)
 
 **What happened:** Hosts rebuild from a mirror 1 to 5 minutes after a push, and a failed host build is silent. After one vector-editor release, `verify:deploy` failed: "live build is NOT v0.8.273". Propagation was simply still pending, and the build went live on the 4th poll, about 90 seconds later.
 
@@ -643,7 +643,7 @@ Then follow to the lazy chunk and grep for the feature string. Report how long i
 
 #### Release steps that write the same outputs must not overlap
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
 **What happened:** `deploy.sh` builds the site from the working tree, so edits made during a deploy leak unreleased changes into the published site. A long `ship:check` was reading the version that a dry run was about to change.
 
@@ -667,7 +667,7 @@ Then follow to the lazy chunk and grep for the feature string. Report how long i
 
 #### An "in progress" flag must gate every outward-facing path
 
-**Seen in:** ui-kit (once)
+**Seen in:** zen-ui (once)
 
 **What happened:** After registering an Angular binding as `inProgress`, `bun run check` failed. Generated AGENTS.md and skill files would have advertised the unshipped binding, and the site check would have probed its demo on the published site.
 
@@ -701,9 +701,9 @@ Then follow to the lazy chunk and grep for the feature string. Report how long i
 
 #### CHANGELOG and release notes have different readers
 
-**Seen in:** a client project, ui-kit (several times)
+**Seen in:** a client project, zen-ui (several times)
 
-**What happened:** Claude added a CHANGELOG line about a dialog fix, then removed it, because the bug had never been released. ui-kit keeps a CHANGELOG for maintainers and user-facing release notes in `release-notes.ts`, deliberately not generated from each other.
+**What happened:** Claude added a CHANGELOG line about a dialog fix, then removed it, because the bug had never been released. zen-ui keeps a CHANGELOG for maintainers and user-facing release notes in `release-notes.ts`, deliberately not generated from each other.
 
 **Rule:** A changelog speaks to users of released versions, so fixes to unreleased bugs go in commit history only. Release notes lead with what changed for the user. Read the latest note and the file header before writing a new one.
 
@@ -721,7 +721,7 @@ Then follow to the lazy chunk and grep for the feature string. Report how long i
 
 #### The registry is eventually consistent: poll for the exact version with a predicate you have tested
 
-**Seen in:** vector-editor, anim-engine, ui-kit (across projects, many times)
+**Seen in:** vector-editor, anim-engine, zen-ui (across projects, many times)
 
 **What happened:** After `+ @scope/pkg@0.127.0`, `npm view` still printed 0.126.0, and `npm view ...@0.127.0` returned 404. Re-publishing gave `E409 Cannot publish over previously staged version`. A background poll reported "still not visible after 10 min" although the version was live, because its success test looked for text the response never contained in that form. In vector-editor, Claude doubted the user's "I published on npm" and flagged a `.d.ts` as missing because unpkg returned 404. The user replied "It takes some time." A brand-new package also showed a `0.0.0-stage` version that nobody published.
 
@@ -741,9 +741,9 @@ Run the predicate once against a known-good version before trusting it. Never re
 
 #### Verify the package artifact by content, from outside the repo
 
-**Seen in:** ui-kit, erp-port, collab-docs (across sessions, many times)
+**Seen in:** zen-ui, erp-port, collab-docs (across sessions, many times)
 
-**What happened:** Releases passed every gate. Claude then unpacked the tarball and grepped `package/dist` for a string unique to the change (`toast-close`, hydration markers, a `worker`-first export order). A consumer reported that ui-kit declared a vulnerable `uuid` it never imported, and that `./preflight` shipped no types. Both reproduced only on the real published tarball.
+**What happened:** Releases passed every gate. Claude then unpacked the tarball and grepped `package/dist` for a string unique to the change (`toast-close`, hydration markers, a `worker`-first export order). A consumer reported that zen-ui declared a vulnerable `uuid` it never imported, and that `./preflight` shipped no types. Both reproduced only on the real published tarball.
 
 **What's beneath:** A pipeline can ship a stale `dist` with a new version number if outputs are cached or clobbered. `files` fields, `exports` maps and type paths can leave out new code while the in-repo build is fine. A bare side-effect import (`import "pkg/preflight"`) fails type-checking only under `noUncheckedSideEffectImports` (TS 5.6+), which is why only some consumers hit it. A test that compiles is meaningless without a control that must fail.
 
@@ -760,9 +760,9 @@ After publishing, repeat with the registry version, using the reporter's own tsc
 
 #### Derive declared dependencies and exports from the built output
 
-**Seen in:** ui-kit, erp-port (several times)
+**Seen in:** zen-ui, erp-port (several times)
 
-**What happened:** An artifact check reported "tslib is never imported", and three `exports` targets did not exist in `dist`. When erp-port switched from a vendored ui-kit build to the npm package, six libraries (echarts, leaflet, katex, ...) had become external imports, and none were installed. A new "declared but not imported" guard flagged 11 dependencies at first, mostly false positives, because Vite inlines non-external dependencies into chunks with no import statement.
+**What happened:** An artifact check reported "tslib is never imported", and three `exports` targets did not exist in `dist`. When erp-port switched from a vendored zen-ui build to the npm package, six libraries (echarts, leaflet, katex, ...) had become external imports, and none were installed. A new "declared but not imported" guard flagged 11 dependencies at first, mostly false positives, because Vite inlines non-external dependencies into chunks with no import statement.
 
 **What's beneath:** `package.json` is a claim. The built files are the truth. Every bare import in `dist` must be a declared dependency or peer. Every declared dependency must be imported or inlined (sourcemaps name `node_modules/<pkg>/` for inlined code). Every `exports` path must exist and have a `types` condition. With an `exports` map, `require("pkg/package.json")` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED` unless it is listed, and a CSS import blocked by `exports` is dropped silently by Vite, so the build is green and the styles are missing.
 
@@ -772,7 +772,7 @@ After publishing, repeat with the registry version, using the reporter's own tsc
 
 #### npm pages are immutable per version
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
 **What happened:** After changing `homepage` and the README link, npm still showed the old values.
 
@@ -782,7 +782,7 @@ After publishing, repeat with the registry version, using the reporter's own tsc
 
 #### Close the accidental publish paths when you set up a controlled one
 
-**Seen in:** ui-kit (once)
+**Seen in:** zen-ui (once)
 
 **What happened:** While adding `scripts/publish-npm.sh`, Claude found every package still had `"publish:lib": "npm run build:lib && npm publish"`. With the old GitHub-Packages `publishConfig` removed, two of those scripts would have published to public npm unchecked. A dry run also failed with `npm error code 128 ... unknown git error`.
 
@@ -794,7 +794,7 @@ After publishing, repeat with the registry version, using the reporter's own tsc
 
 #### Leave irreversible, credentialed steps to the human, as one paste
 
-**Seen in:** erp-port, ui-kit, vector-editor (several times)
+**Seen in:** erp-port, zen-ui, vector-editor (several times)
 
 **What happened:** npm publishing needed the user's OTP or 2FA, which the environment lacked.
 
@@ -804,7 +804,7 @@ After publishing, repeat with the registry version, using the reporter's own tsc
 
 #### Monorepo versioning: decide independent or locked, then enforce it in a check
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
 **What happened:** A Solid fix had to wait for one version shared by five packages, and the owner proposed one repo per binding. Later npm showed 13.12.0, 14.1.0, 13.12.0 and 13.13.0 across the bindings, and users asked why. The owner then decided all bindings would share one version.
 
@@ -818,7 +818,7 @@ After publishing, repeat with the registry version, using the reporter's own tsc
 
 #### Parity gates and port queues turn "do the others later" into a checked list
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
 **What happened:** `bun run check` failed: "no component exists only in Solid ... (port it, or queue it in port-queue.mjs)". After the queue was emptied, the gate caught two types that the web-components `index.ts` had forgotten to re-export. A doc-comment change made the generated API docs stale in all five packages.
 
@@ -832,9 +832,9 @@ After publishing, repeat with the registry version, using the reporter's own tsc
 
 #### A URL dependency must point at an immutable commit, never a branch
 
-**Seen in:** crm-saas, nl-to-sql, ui-kit consumers (several times)
+**Seen in:** crm-saas, nl-to-sql, zen-ui consumers (several times)
 
-**What happened:** A fresh `npm install` failed with EINTEGRITY for a package whose spec was `https://raw.githubusercontent.com/<org>/ui-kit/refs/heads/dev/dist-pkg/ui-kit-solid.tgz`. A CRM had three versions in play at once: lockfile 13.6.0, `node_modules` 12.8.4, and the URL serving 13.11.0. A `github:org/ui-kit#release/solid` dependency was stuck at an old version and hung on credentials.
+**What happened:** A fresh `npm install` failed with EINTEGRITY for a package whose spec was `https://raw.githubusercontent.com/<org>/zen-ui/refs/heads/dev/dist-pkg/zen-ui-solid.tgz`. A CRM had three versions in play at once: lockfile 13.6.0, `node_modules` 12.8.4, and the URL serving 13.11.0. A `github:org/zen-ui#release/solid` dependency was stuck at an old version and hung on credentials.
 
 **What's beneath:** See the lockfile mental model. The bytes behind a branch URL change with every repack, so the recorded `integrity` goes stale. `npm ci` fails hard, and `npm install` without a lock entry silently takes whatever the branch holds now. A tag in the URL does not help here, because the tarball is repacked in a later commit than the tag.
 
@@ -842,7 +842,7 @@ After publishing, repeat with the registry version, using the reporter's own tsc
 
 **Rule:** Never depend on a mutable URL in a lockfile-driven build.
 
-**Working with the LLM:** Claude found this caveat in the project's own `.claude/skills/ui-kit` file instead of guessing. Project-local skills that explain "why it is installed this way" pay off.
+**Working with the LLM:** Claude found this caveat in the project's own `.claude/skills/zen-ui` file instead of guessing. Project-local skills that explain "why it is installed this way" pay off.
 
 #### A silent `npm install` is often waiting for a git credential prompt
 
@@ -860,7 +860,7 @@ After publishing, repeat with the registry version, using the reporter's own tsc
 
 **Seen in:** crm-saas, vector-editor, a private code-agent project, erp-port, an anim-engine demo site (across projects)
 
-**What happened:** `npm audit fix` crashed with `ERR_INVALID_ARG_TYPE ... "from" argument must be of type string` on a URL-tarball dependency. Some advisories offered only semver-major "fixes". A hosting scanner flagged `seroval`, held by `solid-js`'s tilde range (`~1.6.11`) in every 1.9.x release. An earlier override of `minimatch` to 11 had made `glob` match zero files while the build still reported success. Dependabot flagged katex in erp-port, blocked by ui-kit's own peer range `^0.16.0`.
+**What happened:** `npm audit fix` crashed with `ERR_INVALID_ARG_TYPE ... "from" argument must be of type string` on a URL-tarball dependency. Some advisories offered only semver-major "fixes". A hosting scanner flagged `seroval`, held by `solid-js`'s tilde range (`~1.6.11`) in every 1.9.x release. An earlier override of `minimatch` to 11 had made `glob` match zero files while the build still reported success. Dependabot flagged katex in erp-port, blocked by zen-ui's own peer range `^0.16.0`.
 
 **What's beneath:**
 - `npm audit fix` rebuilds the whole ideal tree. It chokes on non-registry dependencies, and it cannot lift a transitive version that an intermediate package pins.
@@ -901,7 +901,7 @@ After publishing, repeat with the registry version, using the reporter's own tsc
 
 **Seen in:** erp-port, a client project, browser-tools (several times)
 
-**What happened:** Erp-port moved from a vendored ui-kit submodule (13.4.1) to the npm package (13.8.0). A client project moved from a vendored 13.7.0 tarball to npm 13.8.1. Browser-tools's submodule was 844 commits behind.
+**What happened:** Erp-port moved from a vendored zen-ui submodule (13.4.1) to the npm package (13.8.0). A client project moved from a vendored 13.7.0 tarball to npm 13.8.1. Browser-tools's submodule was 844 commits behind.
 
 **Fix:** Diff the versions: dependencies, peers, publish dates, changed files. Grep the CHANGELOG for "break|removed|renamed|migrat" and check the app against each break. Check for install scripts. Install, remove the vendored copy (`git submodule deinit -f`, `git rm`, `rm -rf .git/modules/...`), and prove a clean `npm ci` works. Grep the repo for every reference to the old path (scripts, Dockerfile, docs, `--recurse-submodules`). Pin to a release tag. Say what was not checked: "I did not look at the screens by eye."
 
@@ -909,9 +909,9 @@ After publishing, repeat with the registry version, using the reporter's own tsc
 
 #### Check the licence, including your own company's, before adopting a dependency or reading a reference codebase
 
-**Seen in:** a private code-agent project, browser-tools, vector-editor, collab-notes, ui-kit (several times)
+**Seen in:** a private code-agent project, browser-tools, vector-editor, collab-notes, zen-ui (several times)
 
-**What happened:** An ui-kit upgrade crossed 10.0.0, which relicensed the library to PolyForm Noncommercial, while the consuming site has sponsors. The Hershey fonts package says "GNU GPL v2" for its software and has a separate licence for the font data. A user wanted a "clean room" rebuild of a third-party app and suggested cloning its repos. Another asked for zero third-party runtime dependencies in a commercial Angular binding, and the first audit missed one bundled library. An on-prem product needed `@monaco-editor/loader`, which loads Monaco from a CDN by default.
+**What happened:** A zen-ui upgrade crossed 10.0.0, which relicensed the library to PolyForm Noncommercial, while the consuming site has sponsors. The Hershey fonts package says "GNU GPL v2" for its software and has a separate licence for the font data. A user wanted a "clean room" rebuild of a third-party app and suggested cloning its repos. Another asked for zero third-party runtime dependencies in a commercial Angular binding, and the first audit missed one bundled library. An on-prem product needed `@monaco-editor/loader`, which loads Monaco from a CDN by default.
 
 **What's beneath:** "Clean room" is a property of the process. Once the agent that writes the new code has read the original source, the output arguably derives from it and inherits its copyleft. AGPL forbids "further restrictions", so it cannot be combined with a noncommercial licence in one distributed app. Licence terms travel with the bundle. CDN defaults are runtime behaviour that no type check reveals. A case-insensitive grep for "MIT" matches "emit".
 
@@ -933,7 +933,7 @@ After publishing, repeat with the registry version, using the reporter's own tsc
 
 #### Stateful singleton libraries break when two copies are installed
 
-**Seen in:** collab-notes, ui-kit (twice)
+**Seen in:** collab-notes, zen-ui (twice)
 
 **What happened:** A throwaway Vite bundle of the React package rendered nothing: `Cannot read properties of null (reading 'useState')`. In collab-notes, a preventive check followed adding `y-prosemirror` and `prosemirror-*` to two workspace packages.
 

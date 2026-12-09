@@ -155,7 +155,7 @@ cmd 2>&1 | tee log | tail -5; echo "exit=${PIPESTATUS[0]}"
 
 #### `;` after a gate commits anyway; only `&&` (or a checked variable) stops it
 
-**Seen in:** nl-to-sql, hobby-os, ui-kit (several times)
+**Seen in:** nl-to-sql, hobby-os, zen-ui (several times)
 
 **What happened:** `make backend-check ...; grep leftovers ...; git add ... && git commit` committed although `TestAUTH06_UserInputIsValidated` failed. The output showed both FAIL and the new commit hash.
 
@@ -179,7 +179,7 @@ cmd 2>&1 | tee log | tail -5; echo "exit=${PIPESTATUS[0]}"
 
 #### Diagnostic commands have their own exit codes: `grep -c` with zero matches, `tail -5 a b`
 
-**Seen in:** hobby-os-zig (three times), ui-kit
+**Seen in:** hobby-os-zig (three times), zen-ui
 
 **What happened:** Chained runs reported "exit 1" while every test passed. Causes: `grep -ci panic serial.log` exits 1 when it counts zero; `tail -5 f1 f2` is rejected ("option used in invalid context") because the old `-N` form does not work with several files; a gate loop ending in `[ $r -ne 0 ] && break` returns 1 when `$r` is 0.
 
@@ -219,7 +219,7 @@ cmd 2>&1 | tee log | tail -5; echo "exit=${PIPESTATUS[0]}"
 
 #### `pkill -f` and `pgrep -f` match the agent's own shell (exit 144, waits that never end)
 
-**Seen in:** paint-app, web-framework-port, erp-port, ui-kit, browser-tools, nl-to-sql, collab-docs/collab-notes, hobby-os, hobby-os-zig, paint-native, an RPA experiment, code-agent, course-videos, tutorial-channel, a client project (the most repeated lesson in the corpus, 30+ times)
+**Seen in:** paint-app, web-framework-port, erp-port, zen-ui, browser-tools, nl-to-sql, collab-docs/collab-notes, hobby-os, hobby-os-zig, paint-native, an RPA experiment, code-agent, course-videos, tutorial-channel, a client project (the most repeated lesson in the corpus, 30+ times)
 
 **What happened:** Two faces of one bug.
 - Kills: `pkill -f "vite --port 5199"; bunx vite --port 5199 &` returned `Exit code 144` and nothing after the pkill ran. The same happened with `pkill -f "http.server 8766"`, `pkill -f "node server.js"`, `pkill -f target/debug/collab-docs-server; cargo build; nohup ./target/debug/collab-docs-server &`, and in one case with a heredoc that was supposed to write a fixed restart script.
@@ -248,7 +248,7 @@ If you must kill by pattern, do it in a tool call that contains nothing else, th
 
 #### `pkill -f <tool name>` kills every project's processes on a shared machine
 
-**Seen in:** a client project, nl-to-sql, ui-kit, browser-tools (several times)
+**Seen in:** a client project, nl-to-sql, zen-ui, browser-tools (several times)
 
 **What happened:** A cleanup ran `pkill -f "vite"`. It stopped Vite servers belonging to paint-app and erp-port, which other agent sessions were using. Later those sessions failed with `Port 5199 is already in use` against a stand-in the agent had started.
 
@@ -286,7 +286,7 @@ If you must kill by pattern, do it in a tool call that contains nothing else, th
 
 #### Check who owns a port before you use it or kill it
 
-**Seen in:** browser-tools, ui-kit, crm-saas, nl-to-sql, course-videos (several times)
+**Seen in:** browser-tools, zen-ui, crm-saas, nl-to-sql, course-videos (several times)
 
 **What happened:** The agent assumed the server on :5173 was Browser-tools; it was a client project's frontend. A throwaway `http.server` on 5393 failed to bind silently, and the browser hit paint-app's dev server instead. A `stop-dev.sh` that killed by port would also have killed other projects on :3000.
 
@@ -436,7 +436,7 @@ Check whether the port is already busy before you start, and reuse a server that
 
 #### Let the harness own long jobs; wait on conditions, never on blind sleeps
 
-**Seen in:** erp-port, a client project, course-site, paint-native, ui-kit, hobby-os-zig (several times)
+**Seen in:** erp-port, a client project, course-site, paint-native, zen-ui, hobby-os-zig (several times)
 
 **What happened:** `sleep 240; ps ...`, `sleep 60; cat verifyF.txt` and `sleep 30; docker logs ...` were blocked by Claude Code: "To wait for a condition, use Monitor with an until-loop ... Do not chain shorter sleeps". A suite started with plain `&` had to be checked by hand to see if it survived. Several waiter loops piled up on one suite.
 
@@ -513,7 +513,7 @@ Run `systemctl --user reset-failed X` before reusing a unit name. Keep the job's
 
 #### Never edit the working tree while a gate is building from it
 
-**Seen in:** hobby-os (cost about one hour), paint-native, ui-kit
+**Seen in:** hobby-os (cost about one hour), paint-native, zen-ui
 
 **What happened:** During a 75-minute `make verify`, the agent started the next feature in the same tree. Later verify stages rebuild images from the tree, so they would have tested a mix of two features, and a green result would certify nothing.
 
@@ -573,7 +573,7 @@ After a suspicious error, inspect exactly what landed in the file before going f
 
 #### Count the escaping layers: Python literals and f-strings eat code too
 
-**Seen in:** web-framework-port, ui-kit, collab-notes (a few times)
+**Seen in:** web-framework-port, zen-ui, collab-notes (a few times)
 
 **What happened:** A quoted heredoc fed Python, but the Python string holding Zig code was not raw, so every `\\` that starts a Zig multiline-string line became `\`. An f-string that contained JSX (an `aria-label={...}` attribute with a template literal) failed with `f-string: expecting a valid expression`. In the opposite direction, the agent pre-escaped Rust inside a quoted heredoc (wrote `\\"` where `\"` was meant), and rustc reported `unknown start of token: \`.
 
@@ -748,7 +748,7 @@ The asserts fired many times, each time catching something real: Prettier had sp
 
 #### A broad regex or blanket rename rewrites neighbours you meant to keep
 
-**Seen in:** web-framework-port, paint-app, ui-kit, collab-notes, browser-tools (several times)
+**Seen in:** web-framework-port, paint-app, zen-ui, collab-notes, browser-tools (several times)
 
 **What happened:**
 - Moving `f.name` to `field_names` turned `self.name` into `selfield_name` across a file.
@@ -850,7 +850,7 @@ The asserts fired many times, each time catching something real: Prettier had sp
 
 #### Filter test output by result markers, not by position
 
-**Seen in:** paint-app, ui-kit, erp-port (several times)
+**Seen in:** paint-app, zen-ui, erp-port (several times)
 
 **What happened:** A browser test ended with `TypeError: Cannot read properties of undefined (reading 'subpaths')`. The agent saw only `| tail -10`, assumed setup had failed, and spent two debug rounds there. The PASS/FAIL lines above showed setup passed and check 3 failed, which caused the later crash.
 
@@ -963,7 +963,7 @@ awk '/^=== /{if(h && !ok) print hn": "h; h=$0; hn=NR; ok=0; next}
 
 #### Every new detector needs a planted positive
 
-**Seen in:** ui-kit (several times), crm-saas
+**Seen in:** zen-ui (several times), crm-saas
 
 **What happened:** A new string-lint for Angular templates reported "clean". A side grep for translation calls printed nothing, which was suspicious. Planting four hard-coded strings showed the first patterns missed some.
 
@@ -989,7 +989,7 @@ awk '/^=== /{if(h && !ok) print hn": "h; h=$0; hn=NR; ok=0; next}
 
 #### `find ... -prune ... -delete` ignores the prune and deletes everything
 
-**Seen in:** ui-kit (once, high severity)
+**Seen in:** zen-ui (once, high severity)
 
 **What happened:** During a disk cleanup the user chose to keep one 5 GB course video. The agent ran `find $O -path $O/elevenlabs -prune -o -type f \( -name '*.mp4' ... \) -delete`. All 143 media files went, including the one to keep. There was no other copy.
 
@@ -1007,7 +1007,7 @@ xargs -d '\n' rm -- < del.txt
 
 #### Disk cleanup: measure, delete only what regenerates, ask about the rest, and log the trend
 
-**Seen in:** a temp/maintenance workspace (8+ sessions), ui-kit, an RPA experiment, hobby-os-zig (across projects)
+**Seen in:** a temp/maintenance workspace (8+ sessions), zen-ui, an RPA experiment, hobby-os-zig (across projects)
 
 **What happened:** The user asked to "cleanup disk space" every few days; the disk sat at 97-100%. Growth came from two sources: regenerable caches (the Zig cache regrew 0 to 21-33 GB in a day; Rust `target/` up to 13 GB each; Go build cache 9 GB) and the user's own content (video projects growing from 149 to 180 GB).
 

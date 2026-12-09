@@ -951,7 +951,7 @@ in the todo list with its cause.
 
 #### Feed new infrastructure one success and one failure
 
-**Seen in:** a scheduler project, web-framework-port, nl-to-sql, ui-kit (parity checks)
+**Seen in:** a scheduler project, web-framework-port, nl-to-sql, zen-ui (parity checks)
 
 **What happened:** A migration runner had only ever seen an empty folder. `db:seed` with a wrong URL
 exited quietly while `migrate` reported the error. A new parity check could pass vacuously.
@@ -981,7 +981,7 @@ Postgres and assert counts and totals match across engines.
 
 #### Know which database a command will touch
 
-**Seen in:** a regulated client app (many times), ui-kit (CRM seed)
+**Seen in:** a regulated client app (many times), zen-ui (CRM seed)
 
 **What happened:** `psql: command not found`; then `docker ps | grep <project>` found nothing because the
 container had a different name. Before seeding a CRM, unrelated containers were already running.

@@ -39,7 +39,7 @@ where it matters, **how to steer the model**.
 | 07 | [Go](07-go.md) | 62 | Tenancy, type assertions, time zones, transactions, Fiber testing, goroutines |
 | 08 | [TypeScript, JavaScript and Node tooling](08-typescript-node.md) | 58 | Type erasure, Vite/HMR staleness, packaging libraries, runtime decoding |
 | 09 | [Python, .NET and Elixir](09-python-dotnet-elixir.md) | 32 | Scripted edits, `sys.path` shadowing, upgrade baselines, xunit v3, Elixir tooling |
-| 10 | [Frontend, UI, graphics and design tools](10-frontend-ui.md) | 118 | Solid/React reactivity, CSS, a11y, ui-kit, WebGL, editor geometry, undo, CRDTs, persistence |
+| 10 | [Frontend, UI, graphics and design tools](10-frontend-ui.md) | 118 | Solid/React reactivity, CSS, a11y, zen-ui, WebGL, editor geometry, undo, CRDTs, persistence |
 | 11 | [Databases, data and backend design](11-data-backend.md) | 65 | Transactions and pools, locking, migrations, after-commit side effects, LLM-generated SQL |
 | 12 | [ERP, accounting and porting](12-erp-porting.md) | 53 | Porting against a live oracle, statutory data, ledger invariants |
 | 13 | [Media and content pipelines](13-media-content.md) | 47 | ffmpeg verification, TTS cost control, narration as an API, publishing |

@@ -1,5 +1,12 @@
-Text (docs/, README.md): Creative Commons Attribution 4.0 International (CC BY 4.0)
+Text (docs/kb/, README.md): Creative Commons Attribution 4.0 International (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/
 You may share and adapt it for any purpose, with attribution.
 
-Code (tools/, skills/, docs/index.html): MIT License, see LICENSE-MIT.
+Code (tools/, skills/, docs/index.html and the reader code in docs/app.js): MIT License, see LICENSE-MIT.
+
+Third-party code bundled in docs/app.js and docs/app.css:
+- zen-ui web components (https://github.com/Algorisys-Technologies/zen-ui),
+  Copyright Algorisys Technologies Pvt. Ltd, PolyForm Noncommercial License 1.0.0
+  (https://polyformproject.org/licenses/noncommercial/1.0.0). Not open source:
+  commercial use of zen-ui needs a separate licence from Algorisys Technologies.
+- marked (https://github.com/markedjs/marked), MIT License.

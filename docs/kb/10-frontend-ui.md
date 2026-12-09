@@ -1,6 +1,6 @@
 # 10 · Frontend, UI, graphics and design tools
 
-> This chapter covers the browser side of the team's work: SolidJS and React reactivity, CSS layout and the cascade, theming and fonts, accessibility, browser testing, the ui-kit component library (four bindings plus an Angular port), canvas and WebGL rendering in the paint and vector editors (paint-app, vector-editor, paint-native), collaborative editing with Yjs and ProseMirror (collab-notes/collab-docs), canvas-rendered video (anim-engine), and the hobby-os Wayland display server. Frontend bugs are hard for an LLM to catch. Most of them produce no error. A wrong CSS token, a lost focus ring, a stale reactive read, a blank WebGL readback or a label that names nothing all compile, typecheck and often pass unit tests. The lessons below show how these failures work, so you can tell when the model's "it works" is only "it compiled", and so you know which measurement will show the truth.
+> This chapter covers the browser side of the team's work: SolidJS and React reactivity, CSS layout and the cascade, theming and fonts, accessibility, browser testing, the zen-ui component library (four bindings plus an Angular port), canvas and WebGL rendering in the paint and vector editors (paint-app, vector-editor, paint-native), collaborative editing with Yjs and ProseMirror (collab-notes/collab-docs), canvas-rendered video (anim-engine), and the hobby-os Wayland display server. Frontend bugs are hard for an LLM to catch. Most of them produce no error. A wrong CSS token, a lost focus ring, a stale reactive read, a blank WebGL readback or a label that names nothing all compile, typecheck and often pass unit tests. The lessons below show how these failures work, so you can tell when the model's "it works" is only "it compiled", and so you know which measurement will show the truth.
 
 ## Mental models
 
@@ -28,7 +28,7 @@ Identity also controls **DOM lifetime**. `<For>` keys DOM nodes by item referenc
 
 When two rules set the same property, the browser picks the winner in this order: origin and `@layer` first, then **specificity**, then **source order**. Source order only breaks ties. So:
 
-- A reset rule `[type="button"] { background: transparent }` has specificity (0,1,0), the same as the utility `.ui-bg-primary`. Import the reset *after* the library and every button becomes invisible.
+- A reset rule `[type="button"] { background: transparent }` has specificity (0,1,0), the same as the utility `.zen-bg-primary`. Import the reset *after* the library and every button becomes invisible.
 - A more specific rule (`html[data-density=dense] .dock__x`) beats a later, less specific one (`@media (pointer: coarse) .dock__x`). Order does not help.
 - The user-agent rule `[hidden] { display: none }` has the lowest priority of all. Any author `display: flex` beats it.
 
@@ -79,7 +79,7 @@ Most frontend checks in these sessions passed while the feature was broken: an e
 
 #### Helpers called from an effect add their reads to the effect's dependencies
 
-**Seen in:** paint-app (2×), collab-notes, ui-kit (several times)
+**Seen in:** paint-app (2×), collab-notes, zen-ui (several times)
 
 **What happened:** In paint-app, docked panels vanished after a workspace switch. The editor called `savePanelOpen(id, open)` from an effect, and the helper read `layout.open[id]`. Swapping the layout re-ran the effect, which wrote the stale UI state back over the new layout. In a second case, a colour picker editing a gradient stop "reverted inside the same call". An effect synced the picker *from* the stop and read the same signals the picker wrote to, so every edit triggered the effect, which copied the old colour back.
 
@@ -143,7 +143,7 @@ createEffect(on(() => props.editable ?? true, (e) => view.setProps({ editable: (
 
 #### Solid stores mutate in place: watch the fields, not the reference
 
-**Seen in:** ui-kit
+**Seen in:** zen-ui
 
 **What happened:** A calendar "follow the moved item" fix waited for `props.rows` to change. An app that kept rows in `createStore` and updated them in place never triggered it, so the item vanished off the edge. React (new references) and vanilla (explicit `update()`) were fine.
 
@@ -155,7 +155,7 @@ createEffect(on(() => props.editable ?? true, (e) => view.setProps({ editable: (
 
 #### A new object is a new value: make state-entering actions idempotent and use memos as firewalls
 
-**Seen in:** ui-kit (2×), collab-notes
+**Seen in:** zen-ui (2×), collab-notes
 
 **What happened:** A double-click opened a grid cell editor and it closed at once. Two handlers (table delegate and cell `onDblClick`) both ran `setEditingCell({rowId, columnId})`. The second, equal-by-content object re-ran the editor `<Show>`, which removed the focused input. Its blur committed the edit. Separately, DataTable header menus closed on every data change: the columns memo read `props.enableRowOrdering={canReorder()}`, which depended on the data, so TanStack got all-new column objects.
 
@@ -167,9 +167,9 @@ createEffect(on(() => props.editable ?? true, (e) => view.setProps({ editable: (
 
 #### Identity decides DOM lifetime: keep stateful widgets alive across data changes
 
-**Seen in:** ui-kit, collab-notes (several times)
+**Seen in:** zen-ui, collab-notes (several times)
 
-**What happened:** In ui-kit's EventCalendar, a drag got stuck and focus was lost whenever the host re-fetched events. In collab-notes, virtualised grid editing reset the scroll to the top, a field menu closed as soon as the user typed a rename, and newly added columns kept old editability.
+**What happened:** In zen-ui's EventCalendar, a drag got stuck and focus was lost whenever the host re-fetched events. In collab-notes, virtualised grid editing reset the scroll to the top, a field menu closed as soon as the user typed a rename, and newly added columns kept old editability.
 
 **What's beneath:** `<For>` keys DOM by object reference, so new objects mean new nodes. A gesture whose listeners and `setPointerCapture` lived on the removed node never received `pointerup`. In collab-notes, the grid was built by `table(data)`, so every data change created a new DataTable, which dropped its scroll position and mount-time config. A columns memo over every field property rebuilt the column definitions on each rename.
 
@@ -184,13 +184,13 @@ const columns = createMemo(on(shape, () => untrack(fields).map(toColumn)));
 
 #### A controlled component must not echo its value back through `onChange`
 
-**Seen in:** erp-port (2×), ui-kit
+**Seen in:** erp-port (2×), zen-ui
 
-**What happened:** A form froze after a RecurrencePicker was added. Counting callbacks showed 614 `onChange` calls: the picker fired `onChange` whenever it received a new `value`, and the form set it again. In another case, ui-kit's `SidebarMenuSub` called `onOpenChange(false)` on every group when the sidebar collapsed to an icon rail. The app stored that as "the user closed it", so groups came back closed.
+**What happened:** A form froze after a RecurrencePicker was added. Counting callbacks showed 614 `onChange` calls: the picker fired `onChange` whenever it received a new `value`, and the form set it again. In another case, zen-ui's `SidebarMenuSub` called `onOpenChange(false)` on every group when the sidebar collapsed to an icon rail. The app stored that as "the user closed it", so groups came back closed.
 
 **What's beneath:** A controlled component's callbacks are a statement of *user intent*. Emitting them for prop changes or internal mode switches creates feedback loops and false state.
 
-**Fix:** Ignore an `onChange`/`onOpenChange` equal to the current value. In the library, give the rail flyout its own state so collapsing never touches the expanded state. Log library bugs in `docs/ui-kit-issues.md` for the owners.
+**Fix:** Ignore an `onChange`/`onOpenChange` equal to the current value. In the library, give the rail flyout its own state so collapsing never touches the expanded state. Log library bugs in `docs/zen-ui-issues.md` for the owners.
 
 **Rule:** When a form freezes after you add a component, count its callbacks first. Emit change callbacks only for user actions.
 
@@ -289,7 +289,7 @@ el.dispatchEvent(new Event('input', { bubbles: true }));
 
 **Seen in:** a private code-search console, paint-app, vector-editor (several times)
 
-**What happened:** ui-kit's docs warn that importing `preflight` after `styles` makes every solid `<Button>` invisible. No error, green build. In paint-app, a licence dialog rendered 420 px wide although `.dialog--licence { width: min(480px, 94vw) }` was set: the shared `.dialog` rule had the same specificity and loaded later.
+**What happened:** zen-ui's docs warn that importing `preflight` after `styles` makes every solid `<Button>` invisible. No error, green build. In paint-app, a licence dialog rendered 420 px wide although `.dialog--licence { width: min(480px, 94vw) }` was set: the shared `.dialog` rule had the same specificity and loaded later.
 
 **What's beneath:** The reset's `[type="button"] { background-color: transparent }` is (0,1,0), the same as a utility class. With a tie, the later rule wins (mental model 2).
 
@@ -357,7 +357,7 @@ Base grid track `grid-cols-[minmax(0,1fr)]`; `min-width: 0` on flex inputs and e
 
 **Seen in:** a private code-search console
 
-**What happened:** The ui-kit sidebar was 217 px tall instead of full height.
+**What happened:** The zen-ui sidebar was 217 px tall instead of full height.
 
 **What's beneath:** A percentage height resolves against a *definite* parent height. `min-height` or `auto` is not definite, so `height: 100%` computes to `auto`.
 
@@ -458,19 +458,19 @@ Base grid track `grid-cols-[minmax(0,1fr)]`; `min-width: 0` on flex inputs and e
 
 #### Wrong token, utility and icon names fail silently: diff what you used against what exists
 
-**Seen in:** a private code-search console, collab-notes, nl-to-sql, ui-kit (several times)
+**Seen in:** a private code-search console, collab-notes, nl-to-sql, zen-ui (several times)
 
-**What happened:** New CSS used `var(--ui-border)` and `var(--ui-muted-foreground)`; the real tokens were `--ui-color-border` and `--ui-color-muted-fg`. In collab-notes, `--ui-color-fg`/`--ui-color-bg` were used for `--ui-color-foreground`/`--ui-color-background`, and icons `table`, `user`, `layers` did not exist. In ui-kit, `ui-touch-pan-y` generated no CSS, `ui--translate-y-1/2` was the wrong prefix form (it must be `-ui-translate-y-1/2`), and `ui-bg-ui-accent-orange/10` came out fully opaque.
+**What happened:** New CSS used `var(--zen-border)` and `var(--zen-muted-foreground)`; the real tokens were `--zen-color-border` and `--zen-color-muted-fg`. In collab-notes, `--zen-color-fg`/`--zen-color-bg` were used for `--zen-color-foreground`/`--zen-color-background`, and icons `table`, `user`, `layers` did not exist. In zen-ui, `zen-touch-pan-y` generated no CSS, `zen--translate-y-1/2` was the wrong prefix form (it must be `-zen-translate-y-1/2`), and `zen-bg-zen-accent-orange/10` came out fully opaque.
 
 **What's beneath:** An undefined custom property is "invalid at computed-value time", so the property silently takes its inherited or initial value. An atomic-CSS engine emits rules only for utilities its presets define. An opacity modifier `/NN` cannot be applied to an opaque `var()` colour. TypeScript catches a wrong icon only if the prop is a string-literal union; nothing checks CSS.
 
 **Fix:**
 ```bash
-grep -rhoE -- "--ui-color-[a-z-]+:" node_modules/<pkg>/dist/*.css | sort -u   # defined
-grep -oE "var\(--ui-[a-z-]*" src/app.css | sort | uniq -c                    # used
+grep -rhoE -- "--zen-color-[a-z-]+:" node_modules/<pkg>/dist/*.css | sort -u   # defined
+grep -oE "var\(--zen-[a-z-]*" src/app.css | sort | uniq -c                    # used
 grep -c "touch-action:pan-y" dist-demo/assets/*.css                           # utility emitted?
 ```
-Avoid fallbacks like `var(--ui-radius-md, 4px)` that hide typos. Use `color-mix(in srgb, var(--x) 12%, transparent)` for translucent token colours until the preset supports `/NN`.
+Avoid fallbacks like `var(--zen-radius-md, 4px)` that hide typos. Use `color-mix(in srgb, var(--x) 12%, transparent)` for translucent token colours until the preset supports `/NN`.
 
 **Rule:** Never guess token, utility or icon names. Read them from the library's built CSS and `.d.ts`, and grep the built CSS after adding utilities.
 
@@ -478,19 +478,19 @@ Avoid fallbacks like `var(--ui-radius-md, 4px)` that hide typos. Use `color-mix(
 
 #### Compute contrast for every pair; status colours are for fills, not text
 
-**Seen in:** a private code-search console, nl-to-sql, hobby-os, ui-kit, a client project, YouTube video projects (across projects)
+**Seen in:** a private code-search console, nl-to-sql, hobby-os, zen-ui, a client project, YouTube video projects (across projects)
 
 **What happened:** A "hacker" theme risked failing contrast; a border at 1.44:1 was fine as decoration but failed as an input boundary. Amber "lapsing soon" text was hard to read on white. A brand blue `#3b82f6` under white text measured 3.68:1. hobby-os's derived muted text passed on dark schemes and failed on light ones (4.09:1). A lime video sky made white captions unreadable.
 
 **What's beneath:** WCAG contrast is `(L1 + 0.05) / (L2 + 0.05)` with relative luminance from linearised sRGB. AA requires 4.5:1 for body text and 3:1 for non-text UI boundaries (inputs, focus rings). Mixing in OKLab is perceptually even, but its effect on WCAG luminance is not symmetric between light and dark schemes.
 
-**Fix:** A few lines of Python or Node compute every token pair. Use the soft tint (`--ui-color-warning-soft`) as a background with normal foreground text. Choose the darker brand hover colour (`#2563eb` passes). In hobby-os the theme loader checks every pair, corrects failures by moving lightness, logs each correction, and a test asserts that the shipped themes need no correction. To take colours from a reference image without ImageMagick, load it into a canvas in headless Chrome and read pixels at labelled points.
+**Fix:** A few lines of Python or Node compute every token pair. Use the soft tint (`--zen-color-warning-soft`) as a background with normal foreground text. Choose the darker brand hover colour (`#2563eb` passes). In hobby-os the theme loader checks every pair, corrects failures by moving lightness, logs each correction, and a test asserts that the shipped themes need no correction. To take colours from a reference image without ImageMagick, load it into a canvas in headless Chrome and read pixels at labelled points.
 
 **Rule:** Gate every text-on-colour pair at 4.5:1 and UI boundaries at 3:1 with a script, and fail CI if a shipped theme needs a correction.
 
 #### Theme by attribute: set `color-scheme`, override every token, and never animate the switch
 
-**Seen in:** browser-tools, a Zig guide site, ui-kit, a private code-search console
+**Seen in:** browser-tools, a Zig guide site, zen-ui, a private code-search console
 
 **What happened:** In a dark theme, the `<input type=date>` calendar icon was dark on dark. A redesign made the e2e contrast gate fail in every palette (`nord light 1.68:1`): cards had `transition: background-color 0.15s` and the checker sampled mid-fade.
 
@@ -499,7 +499,7 @@ Avoid fallbacks like `var(--ui-radius-md, 4px)` that hide typos. Use `color-mix(
 **Fix:**
 ```css
 :root { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
-* { scrollbar-width: thin; scrollbar-color: var(--ui-color-border) transparent; } /* + ::-webkit-scrollbar for Safari */
+* { scrollbar-width: thin; scrollbar-color: var(--zen-color-border) transparent; } /* + ::-webkit-scrollbar for Safari */
 ```
 Remove `background-color` transitions on themed surfaces. Override the complete token set of the library's dark theme.
 
@@ -545,13 +545,13 @@ Write `अरब डॉलर` instead of `$` when the Devanagari font has no do
 
 #### i18n: never split sentences around variables, and check each locale's plural, register and vocabulary
 
-**Seen in:** browser-tools, vector-editor, ui-kit (several times)
+**Seen in:** browser-tools, vector-editor, zen-ui (several times)
 
-**What happened:** A hub showed "1 tools". Code split a translated string around a number to bold it, assuming "{n} tools" word order. Generated translations used general-language words for design terms (French "Bout rond" for a butt cap, where Illustrator uses "Plat"), a soft hyphen hid in a German string, and "Reflect X" meant the opposite of Illustrator's meaning. ui-kit's validator failed `"{count, plural, ...} on {date}"` because it reads a plural to the final brace.
+**What happened:** A hub showed "1 tools". Code split a translated string around a number to bold it, assuming "{n} tools" word order. Generated translations used general-language words for design terms (French "Bout rond" for a butt cap, where Illustrator uses "Plat"), a soft hyphen hid in a German string, and "Reflect X" meant the opposite of Illustrator's meaning. zen-ui's validator failed `"{count, plural, ...} on {date}"` because it reads a plural to the final brace.
 
 **What's beneath:** Word order, plural categories and formality differ by language. Domain vocabulary must follow the reference product's localisation, not a dictionary.
 
-**Fix:** Add a `...One` key or ICU plural and render the whole phrase. Grep each locale's existing copy for its register before translating. Use direction glyphs (`Flip ↔`) to avoid axis-convention mix-ups. In ui-kit, put the plural last. Write all locales in one data file applied by a script that asserts each anchor exists once. Lexical "hard-coded string" checkers flag CSS values and key names like `"Arrow"`; mark them `// i18n-ignore (reason)` rather than weakening the checker. A ratchet lint ("1494 hard-coded strings, none new") stops debt growing.
+**Fix:** Add a `...One` key or ICU plural and render the whole phrase. Grep each locale's existing copy for its register before translating. Use direction glyphs (`Flip ↔`) to avoid axis-convention mix-ups. In zen-ui, put the plural last. Write all locales in one data file applied by a script that asserts each anchor exists once. Lexical "hard-coded string" checkers flag CSS values and key names like `"Arrow"`; mark them `// i18n-ignore (reason)` rather than weakening the checker. A ratchet lint ("1494 hard-coded strings, none new") stops debt growing.
 
 **Rule:** Never compose translated sentences from pieces. Check technical terms against the reference app's localisation.
 
@@ -561,9 +561,9 @@ Write `अरब डॉलर` instead of `$` when the Devanagari font has no do
 
 #### A label names a control only by association, never by proximity
 
-**Seen in:** vector-editor (several times), ui-kit, paint-native
+**Seen in:** vector-editor (several times), zen-ui, paint-native
 
-**What happened:** An audit of vector-editor found about 55 property controls announced only as "slider" or "combo box", about 19 icon-only close buttons, and about 20 modals with no dialog role. In ui-kit, a consumer's `aria-label` on Checkbox did nothing in the Solid binding, Slider needed a label on every thumb, and in web components the label stayed on the `<ui-*>` host. In paint-native (egui), painted colour swatches had no accessible label, so the test could not find them; after labelling, identical swatches in another panel collided.
+**What happened:** An audit of vector-editor found about 55 property controls announced only as "slider" or "combo box", about 19 icon-only close buttons, and about 20 modals with no dialog role. In zen-ui, a consumer's `aria-label` on Checkbox did nothing in the Solid binding, Slider needed a label on every thumb, and in web components the label stayed on the `<zen-*>` host. In paint-native (egui), painted colour swatches had no accessible label, so the test could not find them; after labelling, identical swatches in another panel collided.
 
 **What's beneath:** The accessible-name computation uses `aria-labelledby`, `aria-label`, `<label>` association and content (mental model 5). In Solid, the props were spread on Kobalte's root `<div role="group">`, not on the native `<input>`. A custom-element host is a generic element. In egui, only widgets that report `WidgetInfo` enter the accessibility tree that kittest queries.
 
@@ -583,13 +583,13 @@ Write `अरब डॉलर` instead of `$` when the Devanagari font has no do
 
 #### Every gesture needs a keyboard path and a touch path
 
-**Seen in:** browser-tools, a React data-table course, ui-kit (several times)
+**Seen in:** browser-tools, a React data-table course, zen-ui (several times)
 
 **What happened:** "Drag to your bookmarks bar" was impossible on phones and for keyboard users; the copy-code fallback hid in a collapsed `<details>`. In the data-table course, `onClick` on `<th>` meant "Tab reaches nothing", and drag-and-drop had no keyboard path.
 
 **What's beneath:** Pointer-only affordances exclude keyboard and screen-reader users. The W3C APG sortable-table pattern uses a real `<caption>`, `<th scope="col">`, a `<button>` inside each sortable header, and `aria-sort` on exactly one `<th>`.
 
-**Fix:** On `matchMedia('(pointer: coarse)')`, open the fallback by default. Give drag-and-drop a second path to the same state (Alt+arrows in ui-kit calendars, with `aria-describedby` hints, `aria-keyshortcuts` only when a key can act, and a polite live region announcing each proposal). Put ARIA in headless prop-getters (`getSortHeaderProps` returns `aria-sort`) so every view gets it. Enable `jsx-a11y` and prove it active with a canary file (`<img>` without `alt`), then delete the canary.
+**Fix:** On `matchMedia('(pointer: coarse)')`, open the fallback by default. Give drag-and-drop a second path to the same state (Alt+arrows in zen-ui calendars, with `aria-describedby` hints, `aria-keyshortcuts` only when a key can act, and a polite live region announcing each proposal). Put ARIA in headless prop-getters (`getSortHeaderProps` returns `aria-sort`) so every view gets it. Enable `jsx-a11y` and prove it active with a canary file (`<img>` without `alt`), then delete the canary.
 
 **Rule:** Surface the alternative route by input modality; do not bury it. Prove a lint rule is active with a deliberate violation.
 
@@ -664,7 +664,7 @@ Write `अरब डॉलर` instead of `$` when the Devanagari font has no do
 
 #### Gestures must survive scroll, resize and RTL: hit-test on every move
 
-**Seen in:** ui-kit
+**Seen in:** zen-ui
 
 **What happened:** Drag rescheduling in PlanningCalendar had to work under RTL, scrolling and resize mid-drag.
 
@@ -676,7 +676,7 @@ Write `अरब डॉलर` instead of `$` when the Devanagari font has no do
 
 #### Never clamp or reformat a text input on each keystroke
 
-**Seen in:** a client project, ui-kit (same bug in three bindings)
+**Seen in:** a client project, zen-ui (same bug in three bindings)
 
 **What happened:** With `min=70 max=120`, typing "18" gave "70" then "120"; "7" became 70 so 75 was unreachable. In a client form, "13" became 14 with no message.
 
@@ -690,7 +690,7 @@ Write `अरब डॉलर` instead of `$` when the Devanagari font has no do
 
 #### A test is evidence only if it can fail: add positive controls and red runs
 
-**Seen in:** paint-app (several times in one session), ui-kit, vector-editor, anim-engine, a React course (across projects)
+**Seen in:** paint-app (several times in one session), zen-ui, vector-editor, anim-engine, a React course (across projects)
 
 **What happened:** paint-app's `test-zoom-crisp` compared a new region renderer with the old one for many configurations, and Claude reported "smart filter mean 0.24" as proof. But the blurred layer showed only a flat patch, so the filter changed nothing on screen. Shallow knockout looked identical to deep in that scene. The metallic layer stayed on for all later configurations. A probe called helper names (`hasFill`, `selectRect`) that did not exist, and `page.evaluate` failed silently, so the measured change was 0. Elsewhere, a probe fixture with an invalid stroke exported as an image, so `<use>` was never exercised; an anim-engine test asserted the walk's bob phase for running and so locked in wrong physics; a cursor check silently took its skip branch.
 
@@ -734,9 +734,9 @@ Pick a scalar that is exactly zero when the bug is present ("soft pixels: 0"). W
 
 #### jsdom is not a browser: stub what is missing, match the events components listen to, and inspect real DOM
 
-**Seen in:** a client project (several times), ui-kit (Angular port)
+**Seen in:** a client project (several times), zen-ui (Angular port)
 
-**What happened:** ui-kit components crashed under jsdom. `fireEvent.click` on a Kobalte dropdown trigger never opened the menu. Testing Library counted each section `<header>` as a page banner. A component rendered without a Router broke as soon as it contained `<A>`.
+**What happened:** zen-ui components crashed under jsdom. `fireEvent.click` on a Kobalte dropdown trigger never opened the menu. Testing Library counted each section `<header>` as a page banner. A component rendered without a Router broke as soon as it contained `<A>`.
 
 **What's beneath:** jsdom lacks `ResizeObserver`, `matchMedia`, `Element.animate`, layout and pointer sequences. Kobalte menus open on `pointerdown` (like native menus), which `fireEvent.click` does not dispatch.
 
@@ -748,7 +748,7 @@ Pick a scalar that is exactly zero when the bug is present ("soft pixels: 0"). W
 
 **Seen in:** erp-port (2×), a client project (2×)
 
-**What happened:** `getByRole('checkbox', { name: 'Select all rows' }).click()` timed out after 30 s although the checkbox was visible. The locator resolved to `<input class="ui-sr-only">`, and the log showed a `...-control` div intercepting pointer events. A `getByLabel('Password')` matched both the input and the show/hide button.
+**What happened:** `getByRole('checkbox', { name: 'Select all rows' }).click()` timed out after 30 s although the checkbox was visible. The locator resolved to `<input class="zen-sr-only">`, and the log showed a `...-control` div intercepting pointer events. A `getByLabel('Password')` matched both the input and the show/hide button.
 
 **What's beneath:** Mental model 5. Playwright clicks at the element's centre and only if that element receives the event. A visually hidden input never does, so actionability retries until timeout.
 
@@ -758,9 +758,9 @@ Pick a scalar that is exactly zero when the bug is present ("soft pixels: 0"). W
 
 #### Measure leaks per round with forced GC, and bisect app versus library
 
-**Seen in:** ui-kit, erp-port
+**Seen in:** zen-ui, erp-port
 
-**What happened:** A downstream ERP's leak check (Chromium via CDP, 35 pages × 7 rounds) failed after an ui-kit bump: listeners 1185 → 1401. A harness that counted listeners and DOM nodes per version showed 12.8.2–12.8.3 flat and 12.8.4 growing by 5–10 per round.
+**What happened:** A downstream ERP's leak check (Chromium via CDP, 35 pages × 7 rounds) failed after a zen-ui bump: listeners 1185 → 1401. A harness that counted listeners and DOM nodes per version showed 12.8.2–12.8.3 flat and 12.8.4 growing by 5–10 per round.
 
 **What's beneath:** Since 12.8.4, a sidebar sub-list animated both height and margin and was removed when the *height* animation ended. The margin animation then finished on a detached element. Kobalte keeps a page-wide registry of running animations and clears an entry only on `animationend`, so each closed group leaked a listener and two DOM nodes.
 
@@ -782,9 +782,9 @@ Pick a scalar that is exactly zero when the bug is present ("soft pixels: 0"). W
 
 #### Use independent, unanchored reviewers; your own green checks miss whole classes
 
-**Seen in:** crm-saas (twice), ui-kit, paint-app
+**Seen in:** crm-saas (twice), zen-ui, paint-app
 
-**What happened:** A fresh reviewer told "assume it is broken; prove where" found six real defects after 20 scripted checks were green, and in ui-kit found that `<For>` broke drags when events were re-created.
+**What happened:** A fresh reviewer told "assume it is broken; prove where" found six real defects after 20 scripted checks were green, and in zen-ui found that `<For>` broke drags when events were re-created.
 
 **What's beneath:** An author's checks encode the author's assumptions. A reviewer without the author's reasoning tests different ones.
 
@@ -792,13 +792,13 @@ Pick a scalar that is exactly zero when the bug is present ("soft pixels: 0"). W
 
 **Rule:** Run an unanchored reviewer on UI work even when your own checks pass.
 
-### Using and building the ui-kit component library
+### Using and building the zen-ui component library
 
 #### The installed `.d.ts` and dist are the contract; docs and memory are not
 
 **Seen in:** nl-to-sql, a private code-search console, collab-notes, a client project, a client project (recurring)
 
-**What happened:** ui-kit's skill docs describe the React API as the parity reference, but the Solid Checkbox takes `onChange(checked)` and a `label` prop, and the icon set has `users` but not `user`. A Timeline with `density="compact"` silently omitted each item's description, where the test's text lived. TreeTable's `getSubRows` returning `[]` showed a chevron that did nothing; `undefined` marks a leaf. `toast.error()` calls did nothing because no `<Toaster/>` was mounted.
+**What happened:** zen-ui's skill docs describe the React API as the parity reference, but the Solid Checkbox takes `onChange(checked)` and a `label` prop, and the icon set has `users` but not `user`. A Timeline with `density="compact"` silently omitted each item's description, where the test's text lived. TreeTable's `getSubRows` returning `[]` showed a chevron that did nothing; `undefined` marks a leaf. `toast.error()` calls did nothing because no `<Toaster/>` was mounted.
 
 **What's beneath:** Docs generated from another binding describe intent. The compiler enforces the installed declarations. Imperative UI APIs (toast, dialog service, portal) push into a store that only a mounted host renders.
 
@@ -807,7 +807,7 @@ Pick a scalar that is exactly zero when the bug is present ("soft pixels: 0"). W
 strip() { sed -E 's://.*$::' "$1" | perl -0pe 's:/\*.*?\*/::gs' | grep -v '^\s*$' | grep -v '^import'; }
 strip node_modules/<pkg>/dist/components/Checkbox/Checkbox.d.ts
 ```
-Read `cva({variants: ...})` text from the bundle for variants, import `UI_ICON_NAMES` for icons, grep `style.css` for tokens. Grep for a host component (`Toaster`) the first time you use an imperative API. When text is "missing", check display-mode props.
+Read `cva({variants: ...})` text from the bundle for variants, import `ZEN_ICON_NAMES` for icons, grep `style.css` for tokens. Grep for a host component (`Toaster`) the first time you use an imperative API. When text is "missing", check display-mode props.
 
 **Rule:** Docs are intent and `.d.ts` is truth; take API facts from installed artefacts, not memory.
 
@@ -815,9 +815,9 @@ Read `cva({variants: ...})` text from the bundle for variants, import `UI_ICON_N
 
 **Seen in:** erp-port (several times), a client project
 
-**What happened:** Adding a notifications bell: `ShellBar` already had `notificationCount` and `onNotificationsClick`, and a `Sheet` was used for side panels. Router anchors on eleven screens used browser-default blue; ui-kit's `Link` with a polymorphic `as` kept router navigation and the library's styling.
+**What happened:** Adding a notifications bell: `ShellBar` already had `notificationCount` and `onNotificationsClick`, and a `Sheet` was used for side panels. Router anchors on eleven screens used browser-default blue; zen-ui's `Link` with a polymorphic `as` kept router navigation and the library's styling.
 
-**Fix:** `<Link as={A} href={...}>`; a router link styled as a button stays an anchor: `<Button as={A}>` plus `ui-no-underline` (found by checking computed `textDecorationLine`, not class presence).
+**Fix:** `<Link as={A} href={...}>`; a router link styled as a button stays an anchor: `<Button as={A}>` plus `zen-no-underline` (found by checking computed `textDecorationLine`, not class presence).
 
 **Rule:** Read the component's Props interface before writing markup around it; navigation stays an anchor even when it looks like a button.
 
@@ -825,16 +825,16 @@ Read `cva({variants: ...})` text from the bundle for variants, import `UI_ICON_N
 
 **Seen in:** a client project, a client project, web-framework-port (several times)
 
-**What happened:** Solid 2.0 had shipped, but ui-kit-solid 14 declares `solid-js ^1.9` and `@solidjs/router ^0.15` as peers. In web-framework-port, no npm Inertia adapter supported Solid 2 yet; Solid 2 renamed `onMount` to `onSettled` and made refs callbacks.
+**What happened:** Solid 2.0 had shipped, but zen-ui-solid 14 declares `solid-js ^1.9` and `@solidjs/router ^0.15` as peers. In web-framework-port, no npm Inertia adapter supported Solid 2 yet; Solid 2 renamed `onMount` to `onSettled` and made refs callbacks.
 
 **What's beneath:** An LLM's "latest version" is stale, and "latest" is often wrong anyway: the anchor library's peer ranges define the compatible window.
 
 **Fix:**
 ```bash
-npm view @<scope>/ui-kit-solid@14.2.0 peerDependencies
+npm view @<scope>/zen-ui-solid@14.2.0 peerDependencies
 npm view vitest@4 peerDependencies.vite
 ```
-Pin exactly while a library is in beta. "Latest commit" of a sibling repo may live on a non-default branch: `gh api repos/<org>/ui-kit/commits?path=<artefact>`, then pin by full SHA.
+Pin exactly while a library is in beta. "Latest commit" of a sibling repo may live on a non-default branch: `gh api repos/<org>/zen-ui/commits?path=<artefact>`, then pin by full SHA.
 
 **Rule:** Never write versions from memory.
 
@@ -842,9 +842,9 @@ Pin exactly while a library is in beta. "Latest commit" of a sibling repo may li
 
 #### Multi-binding libraries: logic in core, one reference binding, port by behaviour with parity tests
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
-**What happened:** ui-kit has Solid, React, vanilla and web-component bindings, plus an Angular port. EventCalendar's React port passed all 78 browser assertions (LTR and RTL) on its first run. The Solid toast had no close button while the other three did. A Radix modal menu hid the rest of the page from the accessibility tree (`hideOthers`), and the Angular port did not.
+**What happened:** zen-ui has Solid, React, vanilla and web-component bindings, plus an Angular port. EventCalendar's React port passed all 78 browser assertions (LTR and RTL) on its first run. The Solid toast had no close button while the other three did. A Radix modal menu hid the rest of the page from the accessibility tree (`hideOthers`), and the Angular port did not.
 
 **What's beneath:** Date maths, overlap lanes, RRULE expansion and the DOM gesture engine live in `packages/core`, so each binding is a thin render layer, and one DOM test parameterised by binding checks parity by behaviour. Controlled-versus-uncontrolled is decided differently per wrapper (key present vs `value !== undefined`), so a pattern can be controlled in one binding and silently uncontrolled in another.
 
@@ -852,11 +852,11 @@ Pin exactly while a library is in beta. "Latest commit" of a sibling repo may li
 
 **Rule:** Behavioural parity needs differential testing against the reference, including the accessibility tree.
 
-**Working with the LLM:** Study other codebases for requirements only. ui-kit used an AGPL project as a requirements reference and wrote all code from scratch, because the licences differ. Check licence compatibility first (web-framework-port did not embed ui-kit, PolyForm Noncommercial, into an MIT starter).
+**Working with the LLM:** Study other codebases for requirements only. zen-ui used an AGPL project as a requirements reference and wrote all code from scratch, because the licences differ. Check licence compatibility first (web-framework-port did not embed zen-ui, PolyForm Noncommercial, into an MIT starter).
 
 #### Callbacks can re-enter synchronously: record state before calling out, and do layout work after attach
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
 **What happened:** A calendar "follow" fix recorded its pending state *after* calling `onEventChange`; the demo applied the change synchronously inside the callback, so the follow never fired. In vanilla and web components, week views opened at midnight: the factory set `scrollTop` before the node was attached, read back 0, and saved 0 as the user's position. Rebuilt toolbar buttons dropped keyboard focus to `<body>`. Separately, the component acted optimistically on a proposal and moved the view before the app accepted it.
 
@@ -868,7 +868,7 @@ Pin exactly while a library is in beta. "Latest commit" of a sibling repo may li
 
 #### Never fork the render path for a mode
 
-**Seen in:** ui-kit (Solid and React)
+**Seen in:** zen-ui (Solid and React)
 
 **What happened:** With `enableRowOrdering`, the DataTable's context menu opened the browser's menu and keyboard row and cell navigation were switched off.
 
@@ -880,9 +880,9 @@ Pin exactly while a library is in beta. "Latest commit" of a sibling repo may li
 
 #### Test the packed tarball in a fresh, strict consumer
 
-**Seen in:** ui-kit (several times), a client project
+**Seen in:** zen-ui (several times), a client project
 
-**What happened:** Workspace resolution hid dangling type imports; a strict Solid consumer once showed 69 TS errors. Web components shipped one entry that registered all 146 elements (1,399 kB gzip). A web-components `tsc` failed on a field just added to vanilla's source. "Are we only shipping Solid ui-kit?" needed an answer.
+**What happened:** Workspace resolution hid dangling type imports; a strict Solid consumer once showed 69 TS errors. Web components shipped one entry that registered all 146 elements (1,399 kB gzip). A web-components `tsc` failed on a field just added to vanilla's source. "Are we only shipping Solid zen-ui?" needed an answer.
 
 **What's beneath:** Packages consume each other's built `dist` types through `exports`. A subpath pattern (`"./elements/*"`) names no file, so an `existsSync` artefact check cannot validate it.
 
@@ -892,7 +892,7 @@ Pin exactly while a library is in beta. "Latest commit" of a sibling repo may li
 
 #### Bundle budgets: exact bytes, measured first, on stable units
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
 **What happened:** A rounded figure passed a ceiling of 85 kB at 85.04. The "every export" budget failed simply because more components were ported. Five new strings grew every React bundle by 129 bytes.
 
@@ -904,11 +904,11 @@ Pin exactly while a library is in beta. "Latest commit" of a sibling repo may li
 
 #### A "bug fix" that changes how existing markup looks is a breaking change
 
-**Seen in:** ui-kit
+**Seen in:** zen-ui
 
 **What happened:** Making `/NN` opacity work on token colours fixed Gantt shift bands, but apps generating their own `/NN` classes would now render faded.
 
-**Fix:** Fix at the preset (the lowest shared layer), measure which component classes change appearance, and ship as a major version (13.0.0). Fix `cn()` (tailwind-merge dropping `ui-outline`) once in core instead of at a dozen call sites.
+**Fix:** Fix at the preset (the lowest shared layer), measure which component classes change appearance, and ship as a major version (13.0.0). Fix `cn()` (tailwind-merge dropping `zen-outline`) once in core instead of at a dozen call sites.
 
 **Rule:** Fix at the lowest shared layer, and version by visible effect, not by intent.
 
@@ -916,7 +916,7 @@ Pin exactly while a library is in beta. "Latest commit" of a sibling repo may li
 
 **Seen in:** nl-to-sql
 
-**What happened:** A page served with `default-src 'self'` logged "Applying inline style violates the following Content Security Policy directive" three times on sign-in. The sources were ui-kit's z-index helper and component templates.
+**What happened:** A page served with `default-src 'self'` logged "Applying inline style violates the following Content Security Policy directive" three times on sign-in. The sources were zen-ui's z-index helper and component templates.
 
 **Fix:** Add a `securitypolicyviolation` listener in the browser to find the elements. Ask the owner. The owner allowed `style-src 'self' 'unsafe-inline'` (scripts stay strict); the spec, threat model and header test changed first, then the code. Clear a transitive npm advisory with `overrides` only after grepping the dist to prove the package is never imported.
 
@@ -1385,7 +1385,7 @@ Pin exactly while a library is in beta. "Latest commit" of a sibling repo may li
 
 **Seen in:** collab-notes
 
-**What happened:** The block editor had to stay reusable for ui-kit while the app needed inline databases and image uploads. Markdown export split a Shift+Enter callout into two blocks.
+**What happened:** The block editor had to stay reusable for zen-ui while the app needed inline databases and image uploads. Markdown export split a Shift+Enter callout into two blocks.
 
 **What's beneath:** If the editor imports app concepts it cannot move. A hard break is `\n` in a text node; written as-is, it starts a new paragraph when read back. CommonMark markers count only at line start.
 
@@ -1645,7 +1645,7 @@ Poll `xdotool search --class` instead of sleeping. Run long renders as `systemd-
 
 ## Checklist
 
-- Before writing UI with ui-kit, read the installed `.d.ts`, built CSS tokens and icon list; grep for an existing component.
+- Before writing UI with zen-ui, read the installed `.d.ts`, built CSS tokens and icon list; grep for an existing component.
 - Pin framework versions from `npm view` and the peer ranges of the library you cannot replace.
 - For every Solid effect, name its trigger; use `on()` and `untrack` so helpers do not add dependencies.
 - Capture values before `await`, before closing a dialog, and before changing the signal that controls a `<Show>`.

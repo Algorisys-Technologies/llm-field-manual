@@ -314,14 +314,14 @@ proxy keys.
 
 #### Preview and deploy builds carry a base path: match the config to the build
 
-**Seen in:** ui-kit (several times, all four bindings)
+**Seen in:** zen-ui (several times, all four bindings)
 
 **What happened:** `vite preview` returned `net::ERR_HTTP_RESPONSE_CODE_FAILURE` for a demo route.
 After `deploy.sh --publish`, local previews and visual checks showed blank pages.
 
 **What's beneath:** The package has two builds. Plain `vite preview` serves the library `dist`, not
 the demo in `dist-demo` (configured by `vite.config.demo.ts`, base `/builder/`). The deploy script
-rebuilds demos with the GitHub Pages base `/ui-kit/...` and leaves them in place, so asset URLs no
+rebuilds demos with the GitHub Pages base `/zen-ui/...` and leaves them in place, so asset URLs no
 longer match the local server.
 
 **Fix:** `npx vite preview --config vite.config.demo.ts --port 4392 --strictPort`. After a deploy,
@@ -351,7 +351,7 @@ code proves nothing for an SPA.
 
 #### Run the project's type check, not only the test runner
 
-**Seen in:** collab-notes, paint-app, course-videos, ui-kit (across projects)
+**Seen in:** collab-notes, paint-app, course-videos, zen-ui (across projects)
 
 **What happened:** A new Markdown converter passed `bun test` but failed `bun run check` with about
 20 errors: `TS2532 Object is possibly 'undefined'`, `TS2722 Cannot invoke an object which is possibly 'undefined'`
@@ -419,7 +419,7 @@ is a constant and the state will change.
 
 #### Variance explains "not assignable" errors on function types
 
-**Seen in:** paint-app, ui-kit (twice)
+**Seen in:** paint-app, zen-ui (twice)
 
 **What happened:** (1) `Type '(meta, data, opts?) => Promise<number>' is not assignable to type '(meta, data) => Promise<void>'`
 after a function started returning a revision number. (2) `TS2345: Argument of type '(...inputs: ClassValue[]) => string' is not assignable to parameter of type '(...c: unknown[]) => string'`.
@@ -468,7 +468,7 @@ a generic name.
 
 #### Polymorphic components lose ref and event types
 
-**Seen in:** ui-kit
+**Seen in:** zen-ui
 
 **What happened:** `<Dynamic component={href ? "a" : "button"}>` produced TS2322 on the ref and
 TS7006 (implicit any) on handler parameters.
@@ -483,7 +483,7 @@ variable type fits the ref union, and handler parameters lose their contextual t
 
 #### Check the library's `.d.ts` before calling an API you "remember"
 
-**Seen in:** a client project using ui-kit toast; SolidJS 2 course (course-videos)
+**Seen in:** a client project using zen-ui toast; SolidJS 2 course (course-videos)
 
 **What happened:** Claude wrote `toast.warning(...)`. The typings had only `success`, `error`,
 `promise` and plain `toast()`. In a Solid 2 project, `tsc` reported
@@ -592,7 +592,7 @@ is not proof, because it can undo its own bug.
 
 #### JSON has no `Date`: revive dates on every path that feeds data in
 
-**Seen in:** ui-kit (web components, twice)
+**Seen in:** zen-ui (web components, twice)
 
 **What happened:** After porting calendars to custom elements, the page crashed with
 `TypeError: t.end.getTime is not a function` inside `update()` after the first change.
@@ -707,7 +707,7 @@ memory, and stated what it had not tested with the real SDK.
 
 #### Scratch scripts outside the project cannot import its packages
 
-**Seen in:** erp-port, ui-kit (several times)
+**Seen in:** erp-port, zen-ui (several times)
 
 **What happened:** `Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'playwright-core' imported from .../scratchpad/shots/snap.mjs`.
 A Vite config in a scratch folder failed with `handleInvalidResolvedId` and then
@@ -717,7 +717,7 @@ A Vite config in a scratch folder failed with `handleInvalidResolvedId` and then
 folder has no `node_modules`, and `NODE_PATH` does not apply to ESM. Vite configs resolve plugins
 the same way, from the config's location.
 
-**Fix:** Put probes inside the repo in a gitignored folder (`mktemp -d .ui-size-probe-XXXX`), or
+**Fix:** Put probes inside the repo in a gitignored folder (`mktemp -d .zen-size-probe-XXXX`), or
 import by absolute path (`import { chromium } from "/abs/frontend/node_modules/playwright-core/index.mjs"`).
 Check the build's exit code before reading its outputs.
 
@@ -725,14 +725,14 @@ Check the build's exit code before reading its outputs.
 
 #### Export conditions decide which build of a package you get
 
-**Seen in:** crm-saas, ui-kit SSR (several times)
+**Seen in:** crm-saas, zen-ui SSR (several times)
 
 **What happened:** A Node helper script that imported `lucide-solid` crashed:
 `Error: Client-only API called on the server side` from `solid-js/web/dist/server.js`.
 
 **What's beneath:** `solid-js` ships several builds selected by `package.json` `exports`
 conditions. Plain Node matches the `node` condition, which is Solid's SSR build, where DOM APIs
-throw. The icon module touches the DOM at load. ui-kit needed the same mechanism in reverse: a
+throw. The icon module touches the DOM at load. zen-ui needed the same mechanism in reverse: a
 `"node"` condition pointing at an `ssr: true` build so server rendering works.
 
 **Fix:** `node --conditions=browser script.mjs`.
@@ -742,15 +742,15 @@ you simulate.
 
 #### Declare lazily imported packages as optional peers, and test the packed tarball in a clean app
 
-**Seen in:** ui-kit (jodit, katex, leaflet: same defect several times), nl-to-sql (consumer side)
+**Seen in:** zen-ui (jodit, katex, leaflet: same defect several times), nl-to-sql (consumer side)
 
 **What happened:** A consumer's `vite build` failed: `Rollup failed to resolve import 'jodit'` (and
-later `Rolldown failed to resolve import "leaflet"`) from inside ui-kit's `dist`. A CRM had a
+later `Rolldown failed to resolve import "leaflet"`) from inside zen-ui's `dist`. A CRM had a
 `build.rollupOptions.external: ["jodit","katex"]` workaround "even though it never uses RichText".
 Marking it external fixed the build but the dev server still returned 500. An alias to
 `/src/not-installed.ts` then crashed esbuild with `Cannot read file: /src/not-installed.ts`.
 
-**What's beneath:** ui-kit does `await import("leaflet")` inside a `try/catch`, only in its Map
+**What's beneath:** zen-ui does `await import("leaflet")` inside a `try/catch`, only in its Map
 component. The root module re-exports every component, so importing only `PlanningCalendar` still
 includes that code. A bundler must resolve every bare specifier in included code, even code that
 never runs. Vite and Rollup tolerate a missing package only if the library declares it in
@@ -775,10 +775,10 @@ instead of copying the workaround. Encourage that: ask "why does this workaround
 
 #### A file that registers something on import must be listed in `sideEffects`
 
-**Seen in:** ui-kit
+**Seen in:** zen-ui
 
-**What happened:** `import "@acme/ui-kit-web-components"` bundled to 540 bytes and defined 0
-of 5 `<ui-*>` tags.
+**What happened:** `import "@algorisys/zen-ui-web-components"` bundled to 540 bytes and defined 0
+of 5 `<zen-*>` tags.
 
 **What's beneath:** Custom elements register with `customElements.define` at import time. That is
 a side effect. `sideEffects` listed `./dist/elements/**`, but the entry `dist/index.js` that imports
@@ -793,7 +793,7 @@ from a clean consumer bundle.
 
 #### Tree-shaking needs pure top-level code
 
-**Seen in:** ui-kit (Angular package)
+**Seen in:** zen-ui (Angular package)
 
 **What happened:** A consumer app with one Button pulled in other components' code.
 
@@ -814,7 +814,7 @@ identifiers and rewrite their bytes, so match loosely and assert results.
 
 #### Measure bundle size by bytes per source, and distrust tiny numbers
 
-**Seen in:** ui-kit (several cases), vector-editor
+**Seen in:** zen-ui (several cases), vector-editor
 
 **What happened:** (1) A web-components size check "passed" at 47 bytes. (2) An EventCalendar case
 measured 71,867 B gzip, far more than expected. (3) vector-editor's cold-load budget (eager JS under 900 kB
@@ -875,13 +875,13 @@ widen them honestly.
 
 #### Derive versions and install lines from `package.json` at build time
 
-**Seen in:** ui-kit (landing page)
+**Seen in:** zen-ui (landing page)
 
 **What happened:** The landing page had hand-written versions, and every card still said "Not on a
 public registry" after the packages were published.
 
-**Fix:** The landing `vite.config.ts` bakes a `__UI_VERSIONS__` map read from each package's
-`package.json`. Install lines became `npm i @acme/ui-kit-<binding>`. A missing utility class
+**Fix:** The landing `vite.config.ts` bakes a `__ZEN_VERSIONS__` map read from each package's
+`package.json`. Install lines became `npm i @algorisys/zen-ui-<binding>`. A missing utility class
 (`ml-1.5`) had no effect, so a text separator ` · v...` replaced it.
 
 **Rule:** When a state changes (published, renamed), grep docs and landing pages for claims that
@@ -889,7 +889,7 @@ depended on the old state; derive volatile values from the manifest.
 
 #### Verify deploys where the artefact really is
 
-**Seen in:** paint-app (twice), vector-editor (several times), ui-kit
+**Seen in:** paint-app (twice), vector-editor (several times), zen-ui
 
 **What happened:** A "is it live yet?" watcher grepped `/app/assets/app-*.js` and silently polled
 for 13 minutes. In vector-editor, a build succeeded even though a publish filter had stripped runtime data
@@ -1114,7 +1114,7 @@ a diff review and a syntax or type check.
 
 #### Run a syntax check after automated edits and merges, and do not trust a wrapper's exit code
 
-**Seen in:** ui-kit (merge script), course-videos
+**Seen in:** zen-ui (merge script), course-videos
 
 **What happened:** A "kept both" conflict resolution put a line between `/**` and its body: 23 parse
 errors. A Python edit left a stray `},` and the stills pass crashed, yet the wrapper printed

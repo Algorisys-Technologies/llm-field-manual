@@ -30,7 +30,7 @@ lesson explains:
 | Path | Contents |
 |---|---|
 | `docs/kb/` | The 18 chapters and the agent rules, as Markdown |
-| `docs/index.html` | The reader served by GitHub Pages: chapter rail and search across all lessons |
+| `docs/index.html`, `docs/app.js` | The reader served by GitHub Pages, built with [zen-ui](https://github.com/Algorisys-Technologies/zen-ui) web components: lesson cards, filters, search, tickable checklists, light and dark theme |
 | `skills/agent-discipline/` | A Claude Code skill with the core checks, for the moments that go wrong most often |
 | `tools/` | The pipeline that built this from session transcripts, so you can build your own |
 
@@ -62,10 +62,10 @@ Only this README and the licence files are edited here directly.
 
 ## Notes
 
-Internal product, client and channel names are replaced by generic labels (`erp-port`, `ui-kit`,
+Internal product, client and channel names are replaced by generic labels (`erp-port`,
 `paint-app`, `hobby-os`, "a client project", ...). Library versions and behaviour are as observed
 in late 2026; check them against what you have installed, which is lesson one.
 
 ## Licence
 
-Text: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code in `tools/`, `skills/` and the reader page: [MIT](LICENSE-MIT).
+Text: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code in `tools/`, `skills/` and the reader page: [MIT](LICENSE-MIT). The reader bundles zen-ui, which is source-available under PolyForm Noncommercial 1.0.0, and marked (MIT); see [LICENSE](LICENSE).

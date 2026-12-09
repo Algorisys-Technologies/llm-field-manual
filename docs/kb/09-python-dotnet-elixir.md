@@ -59,11 +59,11 @@ not by reading "built successfully".
 
 #### Every scripted replace asserts how many places it changes
 
-**Seen in:** paint-app, erp-port, ui-kit, a client project, web-framework-port, tutorial-channel (across projects, many times)
+**Seen in:** paint-app, erp-port, zen-ui, a client project, web-framework-port, tutorial-channel (across projects, many times)
 
 **What happened:** A `s.replace(...)` script broke `cmd/seed/books.go` with
 `syntax error: unexpected }`, leaving a spliced fragment. `sed` patterns containing `$`, tabs or
-newlines silently matched nothing. In near-duplicate demo files (ui-kit keeps four bindings in
+newlines silently matched nothing. In near-duplicate demo files (zen-ui keeps four bindings in
 parity), short anchors such as `cal.toolbarActions = toggle;` appeared twice, and a
 `sed '0,/.../d'` revert deleted an unrelated menu line.
 
@@ -109,7 +109,7 @@ rerunning. Ask for that report every time a script fails.
 
 #### Count the touched files and compare with the plan
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
 **What happened:** Inserting `registerMessages(CALENDAR_MESSAGES)` into about 10 modules, `grep -rl`
 showed 15 matching files. A per-file count (`grep -rc ... | grep -v ':0'`) found doubled inserts and

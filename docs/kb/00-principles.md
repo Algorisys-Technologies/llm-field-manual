@@ -191,7 +191,7 @@ should find them in each repo's AGENTS.md/CLAUDE.md.
 - **Repo rules override defaults.** Several repos forbid AI attribution in commits; the repo's rule wins
   over the agent's default and must survive context compaction.
 - **Dependencies are a decision.** Free/MIT only, each one justified, third-party parts behind one owned
-  boundary; some products (ui-kit) ship with zero third-party runtime dependencies.
+  boundary; some products (zen-ui) ship with zero third-party runtime dependencies.
 - **Privacy.** Never send personal data to outside services; never put secrets, client names or other
   companies' names in public history. Reference implementations under restrictive licences are for
   reading, never copying.

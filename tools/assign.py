@@ -11,7 +11,7 @@ CH = {
  '07-go': 'go golang fiber goroutine go-test gorm',
  '08-typescript-node': 'typescript javascript node nodejs json vite hmr esbuild deno',
  '09-python-dotnet-elixir': 'python csharp dotnet .net elixir phoenix django fastapi linqpad c#',
- '10-frontend-ui': 'solidjs solid react css canvas webgl webgl2 accessibility a11y ui-kit ux rendering yjs prosemirror i18n fonts web-components kobalte indexeddb pointer-events undo animation compositor wayland dom svg tailwind unocss angular design layout responsive theming dark-mode anim-engine paint-app vector',
+ '10-frontend-ui': 'solidjs solid react css canvas webgl webgl2 accessibility a11y zen-ui ux rendering yjs prosemirror i18n fonts web-components kobalte indexeddb pointer-events undo animation compositor wayland dom svg tailwind unocss angular design layout responsive theming dark-mode anim-engine paint-app vector',
  '11-data-backend': 'postgres sqlite sql mysql mongodb migrations transactions concurrency race-condition api-design caching database websocket sse background-jobs queue orm redis auth',
  '12-erp-porting': 'erpnext frappe erp porting accounting payroll gst tax ledger invoice oracle-port laravel upstream',
  '13-media-content': 'ffmpeg tts elevenlabs youtube narration thumbnails video audio remotion seo stickman subtitles captions shorts',

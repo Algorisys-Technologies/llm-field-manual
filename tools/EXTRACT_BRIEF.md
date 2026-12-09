@@ -2,7 +2,7 @@
 
 ## Purpose
 These digests are condensed Claude Code transcripts from one developer (The owner) working with Claude
-across about 100 projects: an ERP, paint and vector design tools, a UI component framework (ui-kit),
+across about 100 projects: an ERP, paint and vector design tools, a UI component framework (zen-ui),
 an OS in Zig (hobby-os), Zig/Rust/C# ports, katas and YouTube content pipelines.
 
 We are building a knowledge base for a **forward deployed engineer or any teammate who codes with an LLM**.

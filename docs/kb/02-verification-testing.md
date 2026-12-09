@@ -1,6 +1,6 @@
 # 02 · Verification and testing: proving it works
 
-> This chapter is about evidence. An LLM coding agent writes code fast and reports "tests pass" just as fast. Neither the code nor the report is proof. The lessons below come from about 390 real incidents across erp-port (a Go port of ERPNext), paint-app, ui-kit, vector-editor, browser-tools, web-framework-port, hobby-os, nl-to-sql, the video pipelines and several client projects. They show the same pattern again and again: a green result that meant nothing, a red result blamed on "flakiness" that was a real bug, or a real bug that only a different layer of testing could see. The goal is that you can look at a "done" claim, from yourself or from the model, and ask the right question: what exactly ran, could it have failed, and what is still unverified?
+> This chapter is about evidence. An LLM coding agent writes code fast and reports "tests pass" just as fast. Neither the code nor the report is proof. The lessons below come from about 390 real incidents across erp-port (a Go port of ERPNext), paint-app, zen-ui, vector-editor, browser-tools, web-framework-port, hobby-os, nl-to-sql, the video pipelines and several client projects. They show the same pattern again and again: a green result that meant nothing, a red result blamed on "flakiness" that was a real bug, or a real bug that only a different layer of testing could see. The goal is that you can look at a "done" claim, from yourself or from the model, and ask the right question: what exactly ran, could it have failed, and what is still unverified?
 
 ## Mental models
 
@@ -71,9 +71,9 @@ Unit tests with fakes, API tests, differential tests against an oracle, a real b
 
 #### A pass with zero, or too few, checks is a failure
 
-**Seen in:** erp-port, ui-kit, a client Go/React project, zig-regex, vector-editor, a client project (many times, across projects)
+**Seen in:** erp-port, zen-ui, a client Go/React project, zig-regex, vector-editor, a client project (many times, across projects)
 
-**What happened:** A new Go test passed "in 5 s on the first try"; the `-run` pattern matched nothing. A Vitest run collected no tests because a shared fixture outside the Vite root could not be read. An ui-kit radio-alignment probe "passed" after examining 0 radios. Leak checks "passed" over 0 of 7 rounds because the seeded document had no connections. A randomized differential test in zig-regex reported no mismatches but had silently skipped most generated patterns through `catch continue`. A DOM check printed "NOT PORTED ... 0 assertions run" and exited 0.
+**What happened:** A new Go test passed "in 5 s on the first try"; the `-run` pattern matched nothing. A Vitest run collected no tests because a shared fixture outside the Vite root could not be read. A zen-ui radio-alignment probe "passed" after examining 0 radios. Leak checks "passed" over 0 of 7 rounds because the seeded document had no connections. A randomized differential test in zig-regex reported no mismatches but had silently skipped most generated patterns through `catch continue`. A DOM check printed "NOT PORTED ... 0 assertions run" and exited 0.
 
 **What's beneath:** Test runners and custom harnesses report the absence of failures. Skips, empty filters, setup errors swallowed by `catch`, and early returns all look identical to success unless something counts what ran. In Go, `ok` without `-v` hides "no tests to run" and every `t.Skip`. In a generator loop, `catch continue` turns every setup error into a silent skip, so a broken generator gives a green test that checks almost nothing.
 
@@ -103,7 +103,7 @@ For Go, rerun with `-v` and grep `=== RUN <name>` and `--- SKIP`. For harnesses,
 
 #### Exit codes lie through pipes, caches and timeouts
 
-**Seen in:** ui-kit, olap-engine, course-videos, erp-port, paint-app (several times)
+**Seen in:** zen-ui, olap-engine, course-videos, erp-port, paint-app (several times)
 
 **What happened:** `npx tsc -p ... | tail; echo tsc=$?` printed `tsc=0`, which was the exit code of `tail`. `zig build test 2>&1 | tail -15; echo $?` did the same. `timeout 300 node smoke.mjs | cut -c1-400 | head` printed nothing because the killed pipeline lost its buffered output. A leak check under `timeout 600` ended partway and its partial log looked fine.
 
@@ -147,7 +147,7 @@ npx tsc -p tsconfig.app.json > out.txt 2>&1; echo "tsc=$? errors=$(grep -c 'erro
 
 #### A type checker can be green because your file was never in the program
 
-**Seen in:** ui-kit, vector-editor, course-videos (several times)
+**Seen in:** zen-ui, vector-editor, course-videos (several times)
 
 **What happened:** A deliberately wrong route (`paths.trip("ooty")`) produced no TypeScript error: the folder was excluded by the tsconfig. In vector-editor, `npx tsc --noEmit -p .` exits 0 on any input because the root `tsconfig.json` is a solution file (`"files": []` plus `references`).
 
@@ -185,7 +185,7 @@ npx tsc -p tsconfig.app.json > out.txt 2>&1; echo "tsc=$? errors=$(grep -c 'erro
 
 #### Watch every regression test fail without the fix
 
-**Seen in:** paint-app, paint-native, ui-kit, hobby-os, vector-editor, collab-notes, browser-tools, erp-port, client projects (across projects, many times)
+**Seen in:** paint-app, paint-native, zen-ui, hobby-os, vector-editor, collab-notes, browser-tools, erp-port, client projects (across projects, many times)
 
 **What happened:** New tests, e2e specs, a 329-command sweep and a Rust authz test all passed on their first run. Nobody knew whether they depended on the fix. When checked: one paint-app test failed on old code and exposed a *shipped* bug (a feathered mask exported wrongly in several releases); a baseline run exposed a test that was not measuring concurrency the way intended; a browser-tools language-switcher test failed 2 checks before the fix, as it should.
 
@@ -209,9 +209,9 @@ git stash push -- src/tickets/Tickets.tsx && npx vitest run -t "primary button";
 
 #### Mutation checks must change behaviour, and must actually land
 
-**Seen in:** paint-native, a client project, ui-kit, nl-to-sql (several times)
+**Seen in:** paint-native, a client project, zen-ui, nl-to-sql (several times)
 
-**What happened:** In paint-native, Claude reverted a fix with `sed -i '176s/.../.../'` to check the new test, and the test still passed: an earlier edit had shifted line numbers, so the `sed` matched nothing. In another case, `git stash` put back the old version of the *test* too, so the "red" run tested old code with an old test. In ui-kit, an `if (false && ...)` mutation broke the test build; with no summary line, it proved nothing. A `grep -l BadgeProps` matched no file, so the first prop probe "passed" without any edit.
+**What happened:** In paint-native, Claude reverted a fix with `sed -i '176s/.../.../'` to check the new test, and the test still passed: an earlier edit had shifted line numbers, so the `sed` matched nothing. In another case, `git stash` put back the old version of the *test* too, so the "red" run tested old code with an old test. In zen-ui, an `if (false && ...)` mutation broke the test build; with no summary line, it proved nothing. A `grep -l BadgeProps` matched no file, so the first prop probe "passed" without any edit.
 
 **What's beneath:** `sed 'Ns/old/new/'` silently does nothing when line N no longer contains `old`. A stash without a pathspec stashes everything. A compile error is not a failing assertion.
 
@@ -233,7 +233,7 @@ git stash push -- src/tickets/Tickets.tsx && npx vitest run -t "primary button";
 
 #### Negative controls show when a test passes for the wrong reason
 
-**Seen in:** ui-kit, nl-to-sql, a client project, erp-port (several times)
+**Seen in:** zen-ui, nl-to-sql, a client project, erp-port (several times)
 
 **What happened:** Removing the disabled-row filter from a dropdown engine did not fail "typeahead skips disabled rows": the test typed "b" within the 1 s typeahead window, so the buffer was "ssb" and matched nothing at all. A read-only database check counted *any* error on a write as success, so a failed login ("role does not exist") also passed. A 404 test passed in the red step only because the route did not exist yet. A differential case "passed" because both systems refused an incomplete fixture before reaching the behaviour under test.
 
@@ -245,7 +245,7 @@ git stash push -- src/tickets/Tickets.tsx && npx vitest run -t "primary button";
 
 #### Never copy the code under test into the test
 
-**Seen in:** crm-saas, ui-kit (once each, high value)
+**Seen in:** crm-saas, zen-ui (once each, high value)
 
 **What happened:** `kanban-auto-scroll.test.mjs` began with `// Logic mirrored from use-drag-auto-scroll.ts` and re-implemented the functions it tested. An Icon test compared the rendered markup with itself.
 
@@ -283,11 +283,11 @@ git stash push -- src/tickets/Tickets.tsx && npx vitest run -t "primary button";
 
 #### Prove a new gate or verifier with planted failures before relying on it
 
-**Seen in:** ui-kit, course-site, a client project, nl-to-sql (several times)
+**Seen in:** zen-ui, course-site, a client project, nl-to-sql (several times)
 
 **What happened:** Rewritten release checks went green, which says nothing. A tutorial verifier (build each example, render it headless, compare page text) needed to be trusted before writer agents used it.
 
-**What's beneath:** A check that never fails is indistinguishable from one that checks nothing. The first negative runs of the ui-kit port-queue gate found real logic bugs in the gate itself.
+**What's beneath:** A check that never fails is indistinguishable from one that checks nothing. The first negative runs of the zen-ui port-queue gate found real logic bugs in the gate itself.
 
 **Fix:** For each rule, make a temporary change that must trip it and revert with git: bump one binding's version alone (5 FAIL lines expected); add a probe export to one binding only. For the verifier, a `zz-selftest.md` with planted failures (unformatted file, wrong expected text, an unclaimed `console.warn`, a claimed TS error). Each new assertion type (hover, visit, url, back) got its own deliberately failing claim, checked, then removed.
 
@@ -492,7 +492,7 @@ Then freeze the answer as a permanent golden test. Order of truth when sources c
 
 #### Never call a failure "pre-existing" or "unrelated" without running it on the base commit
 
-**Seen in:** browser-tools, vector-editor, paint-app, erp-port, ui-kit (across projects, many times)
+**Seen in:** browser-tools, vector-editor, paint-app, erp-port, zen-ui (across projects, many times)
 
 **What happened:** A Chromium e2e run had 2 failures in the Mermaid editor, which the work did not touch; a rerun failed the same way, and a detached worktree of HEAD failed too, so they were pre-existing. A vector-editor run had 21 failures in 1,342 tests; an A/B worktree of `origin/dev` showed which were pre-existing, which were load flakes and which were regressions. A "6 rows, 0 blocks" calendar result after a migration also showed 0 on the pre-migration build: the seed wrote `startDate` while the API filtered on `startdate`.
 
@@ -628,7 +628,7 @@ Classify: fails on both = pre-existing; passes alone on branch = flake; fails on
 
 #### A timeout is a hang guard, not a performance budget
 
-**Seen in:** erp-port, anim-engine, vector-editor, collab-notes, browser-tools, ui-kit (across projects, many times)
+**Seen in:** erp-port, anim-engine, vector-editor, collab-notes, browser-tools, zen-ui (across projects, many times)
 
 **What happened:** `TestAppsInstallUninstall ... timeout error 1000ms` and a nil-pointer panic, only while a 370-case difftest hit the same Postgres. `panic: test timed out after 30m0s` in a package whose runtime grew over a session from 941 s to 1,685 s. Eight anim-engine tests failed `Test timed out in 5000ms` three releases in a row while a memory note said "machine load, wait until load < 4". A deploy step under `timeout 300` had grown to 650 s.
 
@@ -789,7 +789,7 @@ For benchmarks, build both binaries and run them alternately with best-of-N; kee
 
 #### Test date code under several time zones, including ones that change clocks at midnight
 
-**Seen in:** ui-kit, browser-tools (several times)
+**Seen in:** zen-ui, browser-tools (several times)
 
 **What happened:** Calendar tests passed locally and failed under `TZ=Asia/Beirut`: "a clock-change day still runs midnight to midnight got 01:00 want 00:00". An EXIF "Taken" time shifted by the machine's offset. `Date.UTC(50, 0, 1)` produced 1950. A date-only calendar item stretched when moved by hours.
 
@@ -815,7 +815,7 @@ Compute days with calendar fields (`new Date(y, m, d + n)`). Build early years w
 
 #### Every global a test configures needs a reset; better, move the state onto an instance
 
-**Seen in:** web-framework-port, course-videos Go API, vector-editor, ui-kit (several times)
+**Seen in:** web-framework-port, course-videos Go API, vector-editor, zen-ui (several times)
 
 **What happened:** `withPasswordRule` stored app-wide defaults in a module global, so one test's configuration leaked into later ones. Package-level rate-limiter buckets carried used-up tokens between test servers. In Bun, a test stubbed `globalThis.acquireVsCodeApi` and later files thought they ran inside VS Code; a detector also cached the API object. In Vitest browser mode, the real mouse stayed where the previous spec file left it, so a button rendered under it opened the wrong tooltip.
 
@@ -871,7 +871,7 @@ Compute days with calendar fields (`new Date(y, m, d + n)`). Build early years w
 
 #### Shared machine caches are shared state too
 
-**Seen in:** paint-app, crm-saas, ui-kit, vector-editor, tutorial-channel (several times)
+**Seen in:** paint-app, crm-saas, zen-ui, vector-editor, tutorial-channel (several times)
 
 **What happened:** "Executable doesn't exist at ~/.cache/ms-playwright/chromium_headless_shell-1223" a few hours after a green run. Another project had installed a newer Playwright and garbage-collected the build this repo needed. A cleanup had deleted the whole cache while an overnight render queue depended on it. A second Vite server shared `node_modules/.vite` with the suite and broke its retry.
 
@@ -1062,9 +1062,9 @@ Make the harness refuse a server older than the newest source file. Size waits f
 
 #### Keep `page.evaluate` short, and observe-and-act atomically when racing app timers
 
-**Seen in:** paint-app, ui-kit (several times)
+**Seen in:** paint-app, zen-ui (several times)
 
-**What happened:** "Execution context was destroyed, most likely because of a navigation" on a cold Vite server: Vite discovered new dependencies, re-optimised and reloaded the page under a running `evaluate` that awaited a timer. In ui-kit, "Alt+Right while busy proposes nothing" failed intermittently: a simulated 700 ms save could finish between reading `aria-busy` and sending the key.
+**What happened:** "Execution context was destroyed, most likely because of a navigation" on a cold Vite server: Vite discovered new dependencies, re-optimised and reloaded the page under a running `evaluate` that awaited a timer. In zen-ui, "Alt+Right while busy proposes nothing" failed intermittently: a simulated 700 ms save could finish between reading `aria-busy` and sending the key.
 
 **What's beneath:** Each Playwright call is a separate round trip; the page keeps running between them. An `await` inside `evaluate` gives the page a window to reload. JavaScript inside one synchronous `evaluate` is not interleaved with timers.
 
@@ -1074,7 +1074,7 @@ Make the harness refuse a server older than the newest source file. Size waits f
 
 #### Locators match substrings by default; use `exact: true` and roles
 
-**Seen in:** paint-app, browser-tools, a client project, collab-notes, RPA tool, ui-kit (many times)
+**Seen in:** paint-app, browser-tools, a client project, collab-notes, RPA tool, zen-ui (many times)
 
 **What happened:** `getByRole('button', { name: 'Edit' })` matched "Edit" and "Edit points". A new star button labelled "Star Add text and arrows to a video" made `getByLabel('Arrow')` ambiguous and broke seven unrelated specs. `getByLabel('New password')` matched "Repeat new password". `role=cell[name="Ada"][exact=true]` failed with `Unknown attribute "exact"`. `getByRole('button', { name: 'Create account' })` timed out because the element was `<button role="tab">`. Vanilla menus pre-render as `hidden`, so `waitForSelector('[role="menu"]')` took the hidden first match.
 
@@ -1086,7 +1086,7 @@ Make the harness refuse a server older than the newest source file. Size waits f
 
 #### Treat "element intercepts pointer events" as a UI bug report
 
-**Seen in:** paint-app, word-processor, ui-kit (several times)
+**Seen in:** paint-app, word-processor, zen-ui (several times)
 
 **What happened:** `locator.click: Timeout 30000ms` with "<div class="float-resize"> intercepts pointer events": a floating panel's resize handle sat over the Done button in a lower stacking context, so real users could not click it either. A press near a thumbnail hit the tab bar because focusing a button scrolled an overflowing panel. A synthetic right-click was dispatched at a point inside an already-open menu.
 
@@ -1100,7 +1100,7 @@ Make the harness refuse a server older than the newest source file. Size waits f
 
 **Seen in:** erp-port, paint-app, browser-tools, nl-to-sql, collab-notes (many times)
 
-**What happened:** A new-company e2e failed on `getByRole('button', { name: /^Next/ })`; the screenshot showed a fine page with a "Continue" button. A tap on a glyph hit a floating panel. A selector timeout on breadcrumbs: dumping `main`'s innerText showed the trail was there and the selector was wrong. An ui-kit Select was a button, not a combobox, visible only in `ariaSnapshot()`.
+**What happened:** A new-company e2e failed on `getByRole('button', { name: /^Next/ })`; the screenshot showed a fine page with a "Continue" button. A tap on a glyph hit a floating panel. A selector timeout on breadcrumbs: dumping `main`'s innerText showed the trail was there and the selector was wrong. A zen-ui Select was a button, not a combobox, visible only in `ariaSnapshot()`.
 
 **Fix:** Save a screenshot per failing step and read the PNG. Dump `innerText`, `ariaSnapshot()` and the call log. Navigate by real links instead of guessed URLs; take audit page lists from the route table (at phone width the menu links are collapsed). Prefer locating by visible text or headings.
 
@@ -1122,7 +1122,7 @@ Make the harness refuse a server older than the newest source file. Size waits f
 
 **Seen in:** RPA tool, erp-port, vector-editor, a client Solid project
 
-**What happened:** A check on `.cm-content`'s `innerText` could not find a line near the end of a long document. ui-kit checkboxes hide the real input, so clicks must target the styled control. Tests that did `await import('/src/store/app-store.ts')` toggled a signal in a second copy of the store that nobody renders. The event a number field commits on was unclear.
+**What happened:** A check on `.cm-content`'s `innerText` could not find a line near the end of a long document. zen-ui checkboxes hide the real input, so clicks must target the styled control. Tests that did `await import('/src/store/app-store.ts')` toggled a signal in a second copy of the store that nobody renders. The event a number field commits on was unclear.
 
 **What's beneath:** CodeMirror 6 renders only lines near the viewport; the DOM is a window onto the document. Vite keys modules by full URL (including version query parameters), so a test import by path can fork a singleton.
 
@@ -1132,7 +1132,7 @@ Make the harness refuse a server older than the newest source file. Size waits f
 
 #### Control focus explicitly in keyboard tests
 
-**Seen in:** paint-app, ui-kit, vector-editor (several times)
+**Seen in:** paint-app, zen-ui, vector-editor (several times)
 
 **What happened:** `page.keyboard.press('v')` typed into a still-focused text field instead of switching tools. A roving-focus menu test failed on back-to-back ArrowDown presses. Alt+Shift+Arrow never ran because the whole arrow block was guarded by `!e.altKey`. Keyboard focus was lost whenever any appointment saved, because a memo produced new objects and a keyed `<For>` recreated every node.
 
@@ -1200,7 +1200,7 @@ Make the harness refuse a server older than the newest source file. Size waits f
 
 #### Passing tests are not "looks right": look at screenshots in each theme and width
 
-**Seen in:** vector-editor, paint-app, erp-port, code-agent, ui-kit (several times)
+**Seen in:** vector-editor, paint-app, erp-port, code-agent, zen-ui (several times)
 
 **What happened:** Unit and e2e tests passed, but screenshots showed indigo text unreadable on dark panels, five dock tabs truncated at 340 px, a stray soft hyphen in a German string, and a "Back to gallery" link that inherited a muted colour and looked disabled. A 1280×10509 full-page screenshot was downscaled to 244×2000 and looked blank.
 
@@ -1320,7 +1320,7 @@ Make the harness refuse a server older than the newest source file. Size waits f
 
 #### Verify the delta when the baseline is already red
 
-**Seen in:** crm-saas, ui-kit (several times)
+**Seen in:** crm-saas, zen-ui (several times)
 
 **What happened:** `tsc --noEmit` reported 107 errors before a 43-file codemod, so "does it type-check" was meaningless. A refactor of how New/Updated badges are computed risked changing marks on 574 nav entries without any type error.
 
@@ -1410,7 +1410,7 @@ Route reports through one helper so the guard lives in one place; capture expect
 
 #### Library environment builds: make tests resolve the build production uses
 
-**Seen in:** paint-app (across Solid + Bun repos), ui-kit, nl-to-sql
+**Seen in:** paint-app (across Solid + Bun repos), zen-ui, nl-to-sql
 
 **What happened:** A bare `bun test` failed about 86 store tests with holes in arrays, "a failure that cannot happen in the app". Angular dialog focus-trap tests failed in jsdom. `@testing-library/jest-dom@8` refused to install next to Vitest 4.
 
@@ -1485,9 +1485,9 @@ When a run is killed under memory pressure from other work, report the partial r
 
 #### Driving the real consumer finds bugs a library's own tests cannot
 
-**Seen in:** ui-kit
+**Seen in:** zen-ui
 
-**What happened:** Migrating a CRM onto an ui-kit calendar, Claude stood up the whole stack and scripted the spec rules. A caller-supplied filter that emptied the rows made the entire toolbar vanish, including the filter itself. Claude stopped before committing and reported it as a regression the migration would introduce.
+**What happened:** Migrating a CRM onto a zen-ui calendar, Claude stood up the whole stack and scripted the spec rules. A caller-supplied filter that emptied the rows made the entire toolbar vanish, including the filter itself. Claude stopped before committing and reported it as a regression the migration would introduce.
 
 **What's beneath:** The component hid the toolbar when there were no rows ("dead controls"), but controls supplied by the caller can change the rows. Library demos never reached "empty via a control".
 
@@ -1507,7 +1507,7 @@ When a run is killed under memory pressure from other work, report the partial r
 
 #### When porting a fix, port the upstream test diff first
 
-**Seen in:** paint-native (several times), ui-kit
+**Seen in:** paint-native (several times), zen-ui
 
 **What happened:** The user hinted that recent paint-app commits were "for performance". Claude read the 20 commits since the last parity tag: none were performance changes, but 10 applied (3 shared bugs, 7 features). For each, the upstream test was ported first (`git show <sha> -- '*test*'`), watched failing in Rust, then fixed. A pen-input heuristic change also required porting upstream's rewritten tests, since old tests encoded the old model.
 
@@ -1517,7 +1517,7 @@ When a run is killed under memory pressure from other work, report the partial r
 
 #### One scenario list across every implementation
 
-**Seen in:** ui-kit (several times)
+**Seen in:** zen-ui (several times)
 
 **What happened:** A component exists in Solid, React, vanilla and a web-component wrapper, with no shared unit-test runner. A 21-case core contract check and a 22-assertion browser script ran against all four builds (red first on all, then green 22/22 each). A measured parity report gave 48 of 49 values matching, with the one 0.1 px difference explained.
 

@@ -1,233 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="default">
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LLM Engineering Field Manual</title>
-<meta name="claude:search" content="A field manual of 1,097 engineering lessons mined from real Claude Code sessions, organised into 18 chapters with mental models, lessons, checklists and paste-ready agent rules. Readers browse chapters from a side rail, search every lesson, and copy rules into their own CLAUDE.md. It reads like an engineering handbook or team wiki with an ice-blue cover band.">
+<meta name="claude:search" content="A field manual of 1,097 engineering lessons mined from real Claude Code sessions, organised into 18 chapters with mental models, lesson cards, tickable checklists and paste-ready agent rules. Readers browse chapters from a side rail, filter to repeated lessons or rules only, search every lesson, switch light or dark with a bulb, and copy rules into their own CLAUDE.md. It reads like an engineering handbook or team wiki with an ice-blue cover band.">
+<script>try{var t=JSON.parse(localStorage.getItem("fm-theme"));document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"default")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<style>
-/* VOICE work: a reference handbook a new engineer keeps open beside the editor
-   IDEA a field manual: a cover band with the finding, then chapters you can thumb through and search
-   PICTURE the 1,097 lessons drawn as one bar per chapter on the cover, each bar a door into its chapter
-   COLOUR ice #dff1f7 cover band, ink #06222e, one hot pink #ff2e7e for the accent; night ink #06222e ground
-   TYPE Space Grotesk 500/700 for titles + Inter for reading, JetBrains Mono for code
-   LAYOUT laptop: chapter rail left, reading column right; phone: chapter select and search on top, column below */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06222e);--ink:light-dark(#06222e,#e3f1f6);--soft:light-dark(#4b6470,#9bb7c2);--ice:light-dark(#dff1f7,#0b3141);--line:light-dark(#c9dfe7,#1d4658);--pink:#ff2e7e;--code:light-dark(#f2f8fa,#0a2b39)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}
-h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
-header.top{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;padding:10px max(16px,3vw);background:var(--bg);border-bottom:1px solid var(--line)}
-.brand{font:700 17px "Space Grotesk",sans-serif;text-decoration:none;white-space:nowrap}
-.brand b{color:var(--pink)}
-#q{flex:1;max-width:520px;font:16px Inter,sans-serif;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink)}
-#q:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
-#chsel{display:none;font:16px Inter,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
-.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
-nav.rail{position:sticky;top:57px;align-self:start;max-height:calc(100dvh - 57px);overflow:auto;padding:20px 12px 40px max(16px,2vw);border-right:1px solid var(--line)}
-nav.rail a{display:grid;grid-template-columns:2.2em 1fr auto;gap:6px;padding:7px 8px;border-radius:6px;text-decoration:none;font-size:14px;line-height:1.3}
-nav.rail a span:first-child{color:var(--soft);font-variant-numeric:tabular-nums}
-nav.rail a span:last-child{color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
-nav.rail a:hover{background:var(--ice)}
-nav.rail a.on{background:var(--ice);box-shadow:inset 3px 0 0 var(--pink);font-weight:600}
-main{padding:0 max(16px,4vw) 80px}
-.cover{background:var(--ice);margin:0 calc(-1*max(16px,4vw));padding:clamp(28px,4vw,56px) max(16px,4vw);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,48px);align-items:center}
-.cover h1{font-size:clamp(32px,4.4vw,50px);margin:0 0 14px}
-.cover p{margin:0 0 12px;max-width:56ch}
-.lede{font-size:18px}
-.figs{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px}
-.figs div{font:700 clamp(26px,3vw,34px) "Space Grotesk",sans-serif;white-space:nowrap}
-.figs small{display:block;font:400 13px Inter,sans-serif;color:var(--soft)}
-.bars{display:grid;gap:4px}
-.bars a{display:grid;grid-template-columns:minmax(0,13.5em) minmax(0,1fr) 2.6em;gap:10px;align-items:center;text-decoration:none;font-size:13.5px;padding:2px 0}
-.bars a .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bars a .b{height:14px;border-radius:3px;background:color-mix(in srgb,var(--ink) 75%,transparent)}
-.bars a.hot .b{background:var(--pink)}
-.bars a .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
-.bars a:hover .b{background:var(--pink)}
-.bars-cap{font-size:13px;color:var(--soft);margin:10px 0 0}
-.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin:32px 0}
-.start a{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:10px;text-decoration:none}
-.start a:hover{border-color:var(--pink)}
-.start strong{display:block;font:700 18px "Space Grotesk",sans-serif;margin-bottom:4px}
-.start span{color:var(--soft);font-size:14.5px}
-article{max-width:76ch;padding-top:28px}
-article h1{font-size:clamp(30px,3.6vw,44px);margin:.2em 0 .5em}
-article h2{font-size:28px;margin:2.2em 0 .6em;padding-top:.6em;border-top:2px solid var(--ink)}
-article h3{font-size:21px;margin:1.8em 0 .5em}
-article h4{font-size:18px;margin:2em 0 .4em;color:var(--ink)}
-article h4::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--pink);margin-right:10px;vertical-align:middle}
-article blockquote{margin:0 0 1.5em;padding:14px 18px;background:var(--ice);border-radius:8px;font-size:17px}
-article blockquote p{margin:0}
-article p,article li{overflow-wrap:break-word}
-article strong{font-weight:600}
-code{font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;background:var(--code);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
-.pre{position:relative;margin:1em 0}
-pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0}
-pre code{background:none;padding:0;overflow-wrap:normal;white-space:pre}
-.copy{position:absolute;top:6px;right:6px;font:12px Inter,sans-serif;padding:6px 10px;min-height:32px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
-.tbl{overflow-x:auto;margin:1em 0}
-table{border-collapse:collapse;font-size:14.5px;width:100%}
-th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
-th{font-weight:600}
-.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:0 0 8px}
-.toc a{color:var(--soft)}
-.pager{display:flex;justify-content:space-between;gap:16px;margin-top:56px;padding-top:20px;border-top:1px solid var(--line)}
-.pager a{text-decoration:none;font-weight:600;max-width:48%}
-.pager small{display:block;color:var(--soft);font-weight:400}
-#results{max-width:76ch;padding-top:24px}
-#results .hit{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
-#results .hit small{color:var(--soft);display:block;font-size:13px}
-#results .hit span{font-weight:600}
-mark{background:color-mix(in srgb,var(--pink) 30%,transparent);color:inherit}
-.status{color:var(--soft);font-size:14px;padding:24px 0}
-.flash{animation:fl 1.6s ease-out}
-@keyframes fl{from{background:color-mix(in srgb,var(--pink) 25%,transparent)}to{background:transparent}}
-@media (prefers-reduced-motion:reduce){.flash{animation:none}}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}nav.rail{display:none}#chsel{display:block}.cover{grid-template-columns:minmax(0,1fr)}header.top{flex-wrap:wrap}#q{flex-basis:100%;max-width:none;order:3}}
-@media(max-width:600px){.bars a{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.4em}table{font-size:13px}}
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="#home">LLM Engineering <b>Field Manual</b></a>
   <select id="chsel" aria-label="Chapter"></select>
-  <input id="q" type="search" placeholder="Search 1,097 lessons: pkill, flaky, comptime, fast-forward…" aria-label="Search lessons" autocomplete="off">
+  <div class="searchbox" role="search">
+    <zen-search id="q" size="md" placeholder="Search 1,097 lessons: pkill, flaky, comptime…" clear-label="Clear search"></zen-search>
+    <span class="kbdhint" title="Press / to search"><zen-kbd keys="/"></zen-kbd></span>
+  </div>
+  <div class="tools">
+    <zen-button id="theme" variant="ghost" color="neutral" shape="circle" size="md"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="glass" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/><path class="ray" d="M12 0.6v.9M3.5 4l.7.7M20.5 4l-.7.7M1 11.5h1M22 11.5h1"/></svg><span class="sr">Switch to dark theme</span></zen-button>
+  </div>
 </header>
+<div id="readwrap" hidden><zen-progress id="readbar" size="sm" max="100" value="0" aria-label="Reading progress"></zen-progress></div>
 <div class="wrap">
   <nav class="rail" id="rail" aria-label="Chapters"></nav>
   <main id="main"><p class="status">Loading the manual…</p></main>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
-<script>
-{
-const CH=[
- ["00-principles","Principles",12,"The 12 lessons that recur in every stack, and the team's working agreements"],
- ["01-llm-collaboration","Working with an LLM coding agent",65,"Grounding, evidence vs confident text, autonomy, memory, reporting"],
- ["02-verification-testing","Verification and testing",125,"Tests that can fail, false greens, flakiness, oracles"],
- ["03-shell-processes-env","Shell, processes, dev environment",102,"Exit codes, pkill -f, ports, long jobs, scripted edits"],
- ["04-git-release-ci","Git, releases, packages, CI",81,"Staging, fast-forwards, registries, pushed vs shipped"],
- ["05-zig","Zig",60,"0.18-dev drift, lazy compilation, lifetimes, comptime"],
- ["06-rust","Rust",56,"Borrow strategy, async Send, crate API drift, Tauri"],
- ["07-go","Go",62,"Tenancy, type assertions, time zones, transactions"],
- ["08-typescript-node","TypeScript, JS, Node tooling",58,"Type erasure, HMR staleness, packaging libraries"],
- ["09-python-dotnet-elixir","Python, .NET, Elixir",32,"Scripted edits, sys.path shadowing, baselines"],
- ["10-frontend-ui","Frontend, UI, graphics",118,"Reactivity, CSS, a11y, WebGL, editors, CRDTs"],
- ["11-data-backend","Databases and backend",65,"Transactions, locking, migrations, after-commit"],
- ["12-erp-porting","ERP and porting",53,"Differential testing against an oracle, statutory data"],
- ["13-media-content","Media and content pipelines",47,"ffmpeg checks, TTS cost, narration as an API"],
- ["14-systems-os-vm","Systems, OS, VMs",35,"QEMU timing, kernel config, host-caused failures"],
- ["15-security-privacy","Security and privacy",36,"Secrets and agents, fail-closed authz, OWASP 2025"],
- ["16-infra-docker-perf","Containers and performance",18,"Signals, proxies, safe cleanup, measuring"],
- ["17-engineering-craft","General engineering craft",84,"Single source of truth, graphics internals, data modelling"],
- ["CLAUDE-rules","Rules for CLAUDE.md",32,"Paste-ready rules for your agent, universal and per stack"]
-];
-const idOf=c=>"ch-"+c[0].toLowerCase().replace(/[^a-z0-9-]/g,"-");
-const byId=Object.fromEntries(CH.map(c=>[idOf(c),c]));
-const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const slug=s=>s.toLowerCase().replace(/<[^>]+>/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70);
-const docs={};
-const main=document.getElementById("main"),rail=document.getElementById("rail"),sel=document.getElementById("chsel"),q=document.getElementById("q");
-
-marked.use({gfm:true,renderer:{html(t){return esc(typeof t==="string"?t:t.text)}}});
-
-rail.innerHTML='<a href="#home"><span>·</span><span>Start here</span><span></span></a>'+CH.map(c=>`<a href="#${idOf(c)}" data-id="${idOf(c)}"><span>${c[0].slice(0,2).replace("CL","§")}</span><span>${esc(c[1])}</span><span>${c[2]}</span></a>`).join("");
-sel.innerHTML='<option value="home">Start here</option>'+CH.map(c=>`<option value="${idOf(c)}">${c[0].slice(0,2).replace("CL","§")} · ${esc(c[1])}</option>`).join("");
-sel.addEventListener("change",()=>{location.hash=sel.value});
-
-async function load(c){
-  if(docs[c[0]])return docs[c[0]];
-  const r=await fetch("kb/"+c[0]+".md");
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  return docs[c[0]]=await r.text();
-}
-
-function home(){
-  const max=Math.max(...CH.slice(1,18).map(c=>c[2]));
-  main.innerHTML=`<section class="cover">
-   <div><h1>Build with an LLM, and understand what is beneath it.</h1>
-   <p class="lede">1,097 lessons from real Claude Code sessions across about 100 projects: an ERP, paint and vector editors, a UI library, an OS, language ports and video pipelines.</p>
-   <p>Each lesson says what happened, the mechanism underneath, the fix, a one-line rule, and how to steer the model. The most repeated lesson: a check you have never seen fail proves nothing.</p>
-   <div class="figs"><div>1,097<small>lessons</small></div><div>18<small>chapters</small></div><div>~100<small>projects mined</small></div></div></div>
-   <div><div class="bars">${CH.slice(1,18).map(c=>`<a href="#${idOf(c)}" class="${c[2]>=100?"hot":""}"><span class="t">${esc(c[1])}</span><span class="b" style="width:${(c[2]/max*100).toFixed(1)}%"></span><span class="n">${c[2]}</span></a>`).join("")}</div>
-   <p class="bars-cap">Lessons per chapter. Pink: the three chapters with more than 100 lessons.</p></div>
-  </section>
-  <div class="start">
-   <a href="#ch-00-principles"><strong>Day one</strong><span>The 12 principles and the team's working agreements with Claude.</span></a>
-   <a href="#ch-01-llm-collaboration"><strong>Week one</strong><span>Working with the agent, verification, and the shell: most of the costly mistakes.</span></a>
-   <a href="#ch-claude-rules"><strong>Set up your agent</strong><span>Paste the universal rules into CLAUDE.md, plus your stack's section.</span></a>
-  </div>`;
-}
-
-async function chapter(id,anchor){
-  const c=byId[id]; if(!c){home();return}
-  main.innerHTML='<p class="status">Loading chapter…</p>';
-  let md; try{md=await load(c)}catch(e){main.innerHTML=`<p class="status">Could not load this chapter (${esc(e.message)}).</p>`;return}
-  const i=CH.indexOf(c),prev=CH[i-1],next=CH[i+1];
-  main.innerHTML=`<article id="art">${marked.parse(md)}</article><div class="pager">${prev?`<a href="#${idOf(prev)}"><small>Previous</small>${esc(prev[1])}</a>`:"<span></span>"}${next?`<a href="#${idOf(next)}" style="text-align:right"><small>Next</small>${esc(next[1])}</a>`:""}</div>`;
-  const art=document.getElementById("art"),seen={};
-  art.querySelectorAll("h2,h3,h4").forEach(h=>{let s=slug(h.textContent)||"s";seen[s]=(seen[s]||0)+1;if(seen[s]>1)s+="-"+seen[s];h.id=s});
-  const h2=[...art.querySelectorAll("h2")];
-  if(h2.length>2){const t=document.createElement("nav");t.className="toc";t.setAttribute("aria-label","Sections");t.innerHTML=h2.map(h=>`<a href="#${idOf(c)}" data-go="${h.id}">${esc(h.textContent)}</a>`).join("");const after=art.querySelector("blockquote")||art.querySelector("h1");after.after(t)}
-  art.querySelectorAll("table").forEach(t=>{const w=document.createElement("div");w.className="tbl";t.before(w);w.append(t)});
-  art.querySelectorAll("pre").forEach(p=>{const w=document.createElement("div");w.className="pre";p.before(w);w.append(p);const b=document.createElement("button");b.className="copy";b.type="button";b.textContent="Copy";w.append(b)});
-  art.querySelectorAll('a[href$=".md"],a[href*=".md#"]').forEach(a=>{const f=a.getAttribute("href").split("#")[0].replace(/^.*\//,"").replace(/\.md$/,"");const t=CH.find(x=>x[0]===f);if(t)a.setAttribute("href","#"+idOf(t))});
-  if(c[0]==="CLAUDE-rules"){const m=md.match(/## Part 1[\s\S]*?(?=\n---\n|\n## Part 2)/);if(m){const w=document.createElement("p");w.innerHTML='<button type="button" class="copy" id="cp1" style="position:static">Copy Part 1 as Markdown</button>';art.querySelector("h1").after(w);w.firstChild.addEventListener("click",e=>{e.stopPropagation();const b=e.currentTarget;navigator.clipboard.writeText(m[0].replace(/ \(ch\. [0-9, ]+\)/g,"")).then(()=>{b.textContent="Copied: paste into CLAUDE.md"},()=>{b.textContent="Copy blocked: select the text instead"})})}}
-  document.title=c[1]+" · LLM Engineering Field Manual";
-  if(anchor)go(anchor);else window.scrollTo(0,0);
-}
-
-function go(a){const el=document.getElementById(a);if(!el)return;el.scrollIntoView({block:"start"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}
-
-main.addEventListener("click",e=>{
-  const g=e.target.closest("[data-go]");
-  if(g){e.preventDefault();const id=g.getAttribute("href").slice(1);if(byId[id]&&location.hash.slice(1)===id&&document.getElementById("art"))go(g.dataset.go);else{pending=g.dataset.go;if(location.hash.slice(1)===id){q.value="";route()}else location.hash=id}return}
-  const b=e.target.closest(".copy");
-  if(b){const txt=b.parentElement.querySelector("pre").innerText;navigator.clipboard.writeText(txt).then(()=>{b.textContent="Copied"},()=>{b.textContent="Select and copy"});setTimeout(()=>{b.textContent="Copy"},1800)}
-});
-
-let pending=null,index=null;
-async function buildIndex(){
-  if(index)return index;
-  index=[];
-  await Promise.all(CH.map(c=>load(c).catch(()=>"")));
-  for(const c of CH){
-    const md=docs[c[0]]||"",parts=md.split(/\n(?=#### )/);
-    const seen={};for(const m of md.matchAll(/^#{2,3} (.+)$/gm)){const t=document.createElement("div");t.innerHTML=marked.parseInline(m[1]);const k=slug(t.textContent)||"s";seen[k]=(seen[k]||0)+1}
-    for(const p of parts){if(!p.startsWith("#### "))continue;const title=p.slice(5,p.indexOf("\n")>0?p.indexOf("\n"):undefined).trim();
-      const tmp=document.createElement("div");tmp.innerHTML=marked.parseInline(title);const plain=tmp.textContent;let s=slug(plain)||"s";seen[s]=(seen[s]||0)+1;if(seen[s]>1)s+="-"+seen[s];
-      index.push({c,title:plain,anchor:s,body:p.toLowerCase()})}
-  }
-  return index;
-}
-
-let timer;
-q.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(search,160)});
-async function search(){
-  const term=q.value.trim();
-  if(term.length<2){route();return}
-  main.innerHTML='<p class="status">Searching…</p>';
-  const ix=await buildIndex(),words=term.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits=ix.map(h=>{let s=0;for(const w of words){if(!h.body.includes(w))return null;if(h.title.toLowerCase().includes(w))s+=5;s+=Math.min(5,h.body.split(w).length-1)}return[s,h]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,80);
-  const hl=t=>{let s=esc(t);for(const w of words)s=s.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<mark>$1</mark>");return s};
-  main.innerHTML=`<section id="results"><h2 style="margin-top:0">${hits.length?hits.length+(hits.length===80?"+":"")+" lessons match":"No lesson matches"} “${esc(term)}”</h2>${hits.map(([,h])=>`<a class="hit" href="#${idOf(h.c)}" data-go="${h.anchor}"><small>${esc(h.c[1])}</small><span>${hl(h.title)}</span></a>`).join("")}</section>`;
-}
-
-function mark(id){rail.querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.dataset.id===id));sel.value=byId[id]?id:"home"}
-function route(){
-  const id=location.hash.slice(1)||"home";
-  mark(id);
-  if(byId[id]){const a=pending;pending=null;chapter(id,a)}else{document.title="LLM Engineering Field Manual";home();window.scrollTo(0,0)}
-}
-window.addEventListener("hashchange",()=>{if(q.value.trim().length>=2&&!pending)q.value="";route()});
-route();
-}
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

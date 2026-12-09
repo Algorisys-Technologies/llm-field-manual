@@ -84,7 +84,7 @@ Subagents, forks and background jobs parallelise thinking, but they share physic
 
 #### For any dependency newer than the model's memory, read the installed source before writing the call
 
-**Seen in:** web-framework-port, hobby-os-zig, zig-guide (Zig 0.18-dev, every module); course-videos (Solid 2); collab-notes and site-rebuild (Rust crates); a client ticket project and a client project (Fiber v3, pgx); code-agent and collab-notes (ui-kit types). Across projects, many times.
+**Seen in:** web-framework-port, hobby-os-zig, zig-guide (Zig 0.18-dev, every module); course-videos (Solid 2); collab-notes and site-rebuild (Rust crates); a client ticket project and a client project (Fiber v3, pgx); code-agent and collab-notes (zen-ui types). Across projects, many times.
 
 **What happened:** Code written from memory failed to compile against current versions. Zig: `no field named 'ReleaseSafe' in enum 'lang.Optimize'`, no `Allocator.dupeZ`, `std.mem.indexOf` renamed to `find*`, `main` now takes `std.process.Init`, all file I/O through `std.Io`. site-rebuild hit 15 errors on its first build: `no SaltString in the root` (argon2 0.6), `could not find time in cookie` (axum-extra 0.12 stopped re-exporting it), and sqlx 0.9 refusing dynamic SQL unless wrapped in `AssertSqlSafe`. collab-notes: jsonwebtoken 12 needs a crypto-backend feature and `EncodingKey::from_secret` now returns `Result`; yrs `no method named 'len' found for MapRef`, because the method lives on a trait that was not imported. Solid 2 renamed `ErrorBoundary`/`Suspense`/`createResource`. A package name the user remembered was not the real npm name.
 
@@ -106,7 +106,7 @@ Modern packages often ship agent-facing docs (`CHEATSHEET.md`, `AGENTS.md`, `ski
 
 #### Before writing a helper or calling an in-repo API, grep for the real one
 
-**Seen in:** erp-port (every port in a two-day session); a client ticket project; collab-notes (ui-kit icons). Across sessions.
+**Seen in:** erp-port (every port in a two-day session); a client ticket project; collab-notes (zen-ui icons). Across sessions.
 
 **What happened:** New ports failed with `undefined: document.Field`, `svc.RowsWhere undefined`, and `multiple-value meta.Field("status") in single-value context`. Worse, the model re-invented helpers that already existed under other names (`clockSeconds`, `addMonthsClamped`, `toF`, `day()` next to `dayStr`). It also hand-rolled `itoa` through `json.Marshal` and a generic `contains`, when `strconv.Itoa` and `slices.Contains` exist.
 
@@ -118,9 +118,9 @@ Modern packages often ship agent-facing docs (`CHEATSHEET.md`, `AGENTS.md`, `ski
 
 #### When the user names something, find it before you invent it
 
-**Seen in:** site-rebuild (HR families, "laravel rust", ui-kit); browser-tools (PDF tool); paint-app (vector-draw Vector); a client deck. Several times.
+**Seen in:** site-rebuild (HR families, "laravel rust", zen-ui); browser-tools (PDF tool); paint-app (vector-draw Vector); a client deck. Several times.
 
-**What happened:** Asked to "draft the eight HR pilot families", the model invented F1-F8. A sibling file in Downloads already defined "the original eight" as HR-01 to HR-08, and the draft contradicted it. "laravel rust" was read as two stacks when the user meant a framework, "Laravel for Rust". The model reported ui-kit as "not found", though the user had written it and it is on npm. In another session the model listed "PDF tool" as a known big project when it was a bare catalogue row with no description.
+**What happened:** Asked to "draft the eight HR pilot families", the model invented F1-F8. A sibling file in Downloads already defined "the original eight" as HR-01 to HR-08, and the draft contradicted it. "laravel rust" was read as two stacks when the user meant a framework, "Laravel for Rust". The model reported zen-ui as "not found", though the user had written it and it is on npm. In another session the model listed "PDF tool" as a known big project when it was a bare catalogue row with no description.
 
 **What's beneath:** A definite article ("the original eight") or a proper name points to an artefact that exists. The model fills the gap with a plausible answer because generating text is cheaper for it than searching. Finding the source costs one `ls` or `grep`. A wrong draft costs a round trip and some trust.
 
@@ -132,9 +132,9 @@ Modern packages often ship agent-facing docs (`CHEATSHEET.md`, `AGENTS.md`, `ski
 
 #### Check that a feature exists before building it, and search for behaviour, not your guessed name
 
-**Seen in:** vector-editor (focus mode, draw-presenter ideas); paint-app (shape recognition, animation tracks, Glitch slider); browser-tools (breadcrumbs, Random String); erp-port (vendored ui-kit row selection); vector-editor parity estimate. Several times, across projects.
+**Seen in:** vector-editor (focus mode, draw-presenter ideas); paint-app (shape recognition, animation tracks, Glitch slider); browser-tools (breadcrumbs, Random String); erp-port (vendored zen-ui row selection); vector-editor parity estimate. Several times, across projects.
 
-**What happened:** A review said mind-map "focus mode" did not exist, and the model started building a duplicate store field. It had grepped `focusMode`/`isolateBranch`; the real feature was `focusBranchId` (Shift+F, dim to 12%). Testers asked for "Procreate-style shape recognition" and "multiple animation layers"; both already existed behind a hold gesture and a menu. The user said "ui-kit latest has those features"; the pinned vendor copy already supported `enableRowSelection`, so no upgrade was needed. A parity plan listed Swatches, Appearance and a shear field, and all three turned out to exist.
+**What happened:** A review said mind-map "focus mode" did not exist, and the model started building a duplicate store field. It had grepped `focusMode`/`isolateBranch`; the real feature was `focusBranchId` (Shift+F, dim to 12%). Testers asked for "Procreate-style shape recognition" and "multiple animation layers"; both already existed behind a hold gesture and a menu. The user said "zen-ui latest has those features"; the pinned vendor copy already supported `enableRowSelection`, so no upgrade was needed. A parity plan listed Swatches, Appearance and a shear field, and all three turned out to exist.
 
 **What's beneath:** A name-based grep returns false negatives whenever your guess differs from the author's naming. Observable behaviour (key bindings, help text, UI strings, render constants such as `opacity 0.12`, Escape handlers) is named the same way everywhere. Many "missing feature" reports are really discoverability gaps.
 
@@ -156,9 +156,9 @@ Modern packages often ship agent-facing docs (`CHEATSHEET.md`, `AGENTS.md`, `ski
 
 #### Generate tables, literals and derived lists mechanically; never let the model retype them
 
-**Seen in:** hobby-os-zig (95 glyphs, 855 rows); ui-kit (Angular SVG path; tag-to-module table; port queue after merges); erp-port (preset content from metadata). Several times.
+**Seen in:** hobby-os-zig (95 glyphs, 855 rows); zen-ui (Angular SVG path; tag-to-module table; port queue after merges); erp-port (preset content from metadata). Several times.
 
-**What happened:** A retyped SVG path came out with wrong decimals. A documented rule ("the module is named after the tag without `ui-`") was only mostly true: `qr-code` lives in `barcode`, `calendar` in `date-picker`. After merging agent branches by hand, 12 already-ported names reappeared in the port queue, plus 6 duplicates.
+**What happened:** A retyped SVG path came out with wrong decimals. A documented rule ("the module is named after the tag without `zen-`") was only mostly true: `qr-code` lives in `barcode`, `calendar` in `date-picker`. After merging agent branches by hand, 12 already-ported names reappeared in the port queue, plus 6 duplicates.
 
 **What's beneath:** An LLM retyping hundreds of hex rows drops or corrupts some silently, and tests rarely cover every glyph. Merging derived text by hand mixes two stale views. A mechanical transform preserves every byte and can be re-run.
 
@@ -220,9 +220,9 @@ Modern packages often ship agent-facing docs (`CHEATSHEET.md`, `AGENTS.md`, `ski
 
 #### Treat every sentence in a doc, handoff or release note as a testable claim
 
-**Seen in:** erp-port (help guides, Day Book, "is X pending?"); a client ticket project (HANDOFF roles); collab-docs (ERD/HLD/LLD); nl-to-sql (README, setup docs, architecture doc); vector-editor (release notes, help coverage); ui-kit (calendar guide, `npm run ui:build`). Many times.
+**Seen in:** erp-port (help guides, Day Book, "is X pending?"); a client ticket project (HANDOFF roles); collab-docs (ERD/HLD/LLD); nl-to-sql (README, setup docs, architecture doc); vector-editor (release notes, help coverage); zen-ui (calendar guide, `npm run zen:build`). Many times.
 
-**What happened:** The model drafted help articles with a role that does not exist ("Purchase Director") and a rule missing a condition (N/A needs a remark). A port note was written from a doc comment that had drifted from the code. A handoff said "EHS proposes, a site head publishes"; the spec said EHS publishes. Architecture docs had an invented "view" page kind and a wrong crate name. A guide told readers to "use `calendarDayDiff`", which no binding exports. A doc named `npm run ui:build`, a command from another project's memory. Release notes described a VS Code extension that was not yet in any store.
+**What happened:** The model drafted help articles with a role that does not exist ("Purchase Director") and a rule missing a condition (N/A needs a remark). A port note was written from a doc comment that had drifted from the code. A handoff said "EHS proposes, a site head publishes"; the spec said EHS publishes. Architecture docs had an invented "view" page kind and a wrong crate name. A guide told readers to "use `calendarDayDiff`", which no binding exports. A doc named `npm run zen:build`, a command from another project's memory. Release notes described a VS Code extension that was not yet in any store.
 
 **What's beneath:** Docs written from the design in your head, from comments, or from memory describe the intended state, not the shipped one. Models fill examples with plausible names, and plausible is not the same as existing. The next session reads the handoff as truth, so an unchecked line there spreads.
 
@@ -334,7 +334,7 @@ Modern packages often ship agent-facing docs (`CHEATSHEET.md`, `AGENTS.md`, `ski
 
 #### Prove the tests actually ran: not filtered to zero, not cached, not skipped, not an empty glob
 
-**Seen in:** a client ticket project (`go test -run`, twice); hobby-os-zig (cached and skipped socket tests); ui-kit (silent ESLint); a client ticket project (rule-coverage gate). Several times.
+**Seen in:** a client ticket project (`go test -run`, twice); hobby-os-zig (cached and skipped socket tests); zen-ui (silent ESLint); a client ticket project (rule-coverage gate). Several times.
 
 **What happened:** A filtered `go test -run 'TestRule23_...'` finished suspiciously fast and printed `ok`. `zig build test` reported "54/54 steps succeeded" from cache, and new socket tests were silently skipped because the test socket path under `.zig-cache/tmp/<random>/` exceeded the 108-byte `sun_path` limit. `npx eslint src/components/event-calendar` printed nothing. A rule-coverage gate passed because it only checks specs marked `Status: Implemented`, and the new spec was still Draft.
 
@@ -370,7 +370,7 @@ Modern packages often ship agent-facing docs (`CHEATSHEET.md`, `AGENTS.md`, `ski
 
 #### Derive status from fresh evidence: processes, file times, content markers
 
-**Seen in:** story-channel (renders), tutorial-channel (STATUS.md, shard check), ui-kit (npm status), vector-editor ("did we ship it?"), hobby-os (background verify). Recurring.
+**Seen in:** story-channel (renders), tutorial-channel (STATUS.md, shard check), zen-ui (npm status), vector-editor ("did we ship it?"), hobby-os (background verify). Recurring.
 
 **What happened:** The model reported revised drafts as "rendering" and later four parts as "done". Both were wrong. The queued job never started because `while pgrep -f "render.mjs videos/long/11"` matched its own command line and waited forever. The "done" MP4s were from the morning's render of the old script. Elsewhere, a STATUS.md hours out of date understated progress. A checklist still said "shards verified" after a re-render failed 4 of 41 frames.
 
@@ -394,7 +394,7 @@ Modern packages often ship agent-facing docs (`CHEATSHEET.md`, `AGENTS.md`, `ski
 
 #### When an end-to-end step fails, inspect before you edit the app; the test is often wrong
 
-**Seen in:** collab-notes (Playwright locators), ui-kit (Popover viewport), collab-docs. Several times.
+**Seen in:** collab-notes (Playwright locators), zen-ui (Popover viewport), collab-docs. Several times.
 
 **What happened:** `getByLabel('Field name')` matched two elements because it matches case-insensitive substrings. Cells addressed by column position shifted when a drag-handle column was hidden. "No rows match" after reload was a sort and filter saved by an earlier failed run (CRDT state persists). A styled checkbox covered the `sr-only` input. `getByRole('button', {name: /Grouped by/})` failed because `aria-label="Group"` replaces visible text as the accessible name. That one was a real accessibility bug. A popover "failed" to place on top because the 414 px test viewport forced the correct flip.
 
@@ -408,7 +408,7 @@ Modern packages often ship agent-facing docs (`CHEATSHEET.md`, `AGENTS.md`, `ski
 
 #### Never weaken a test, gate or budget to get green; fix the cause or ask
 
-**Seen in:** erp-port (`TestUnchainedDocTypesAreNotRanked`), paint-app (source-text safety tests), ui-kit (bundle budget 90 kB), nl-to-sql ("release the gates"), a client ticket project (`--no-verify`). Several times.
+**Seen in:** erp-port (`TestUnchainedDocTypesAreNotRanked`), paint-app (source-text safety tests), zen-ui (bundle budget 90 kB), nl-to-sql ("release the gates"), a client ticket project (`--no-verify`). Several times.
 
 **What happened:** A pinned-list test failed after a new chain into Journal Entry. The model's first move was to swap "Journal Entry" for "Company" in the test, which made it pass and dropped the invariant. A React bundle hit 90/90 kB because one shared message object carried 87 new strings into every bundle. The owner said "release the gates" for a v1. Once, the model committed with git hooks disabled.
 
@@ -432,7 +432,7 @@ Modern packages often ship agent-facing docs (`CHEATSHEET.md`, `AGENTS.md`, `ski
 
 #### Look at the pixels, at a scale the model can read
 
-**Seen in:** course-videos and tutorial-channel (contact sheets, crops), paint-native and ticket app (UI screenshots), ui-kit (visual-check of all bindings), browser-tools (element screenshots). Several times.
+**Seen in:** course-videos and tutorial-channel (contact sheets, crops), paint-native and ticket app (UI screenshots), zen-ui (visual-check of all bindings), browser-tools (element screenshots). Several times.
 
 **What happened:** A 2560×6480 contact sheet was shown to the model at 790×2000, and it said "the sheet is too small to judge". Three rounds of guessed crop coordinates still cut a code line. "No runtime errors" in a demo can still be a blank page. The user had to ask for the vanilla and web-components demos after only two of four bindings were checked.
 
@@ -444,7 +444,7 @@ Modern packages often ship agent-facing docs (`CHEATSHEET.md`, `AGENTS.md`, `ski
 
 #### Reproduce a report before changing code
 
-**Seen in:** paint-app (artist feedback rounds, export preview, undo report); ui-kit (consumer DataTable list); erp-port (failed API query vs data). Several times.
+**Seen in:** paint-app (artist feedback rounds, export preview, undo report); zen-ui (consumer DataTable list); erp-port (failed API query vs data). Several times.
 
 **What happened:** An artist report bundled three "still happening" issues. Throwaway Playwright probes showed one reproduced (pen hops of 10-38 px were joined), and two did not. A consumer app listed three DataTable workarounds. A matrix of 5 setups × 8 assertions confirmed one, failed to reproduce one but found a different real bug nearby (double `startEdit` remounted the editor), and confirmed the third in Solid only. A failed `/api/resource` query (`KeyError: 'data'`) looked like missing data, but the backend did not support the `is set` filter; `psql` showed 219 of 386 accounts had the field. An "export preview doesn't show the image" bug was a feature that never existed (`git log -S"export__preview"`).
 
@@ -482,7 +482,7 @@ Modern packages often ship agent-facing docs (`CHEATSHEET.md`, `AGENTS.md`, `ski
 
 #### Get a fresh-context adversarial review before you call a feature done
 
-**Seen in:** word-processor, erp-port, paint-app (API), ui-kit, a client ticket project, paint-native. Many times, across projects.
+**Seen in:** word-processor, erp-port, paint-app (API), zen-ui, a client ticket project, paint-native. Many times, across projects.
 
 **What happened:** Features that had passed every gate still had real bugs, which a fresh reviewer found. Two tickets for the same equipment could both be approved at once (a race). The paint-app API accepted `toString` as a blend mode, because a lookup on a plain object also finds prototype keys. A path was decoded twice. A footer default was overwritten. Some findings turned out to be wrong when checked, and the code was already correct.
 
@@ -512,7 +512,7 @@ actual, file:line. Do not edit files. Say "no finding" if you find none.
 
 #### Split parallel work by file ownership, and let one coordinator own shared files
 
-**Seen in:** browser-tools (build kit), ui-kit (port waves), paint-app, erp-port, course-videos (render agents). Many times.
+**Seen in:** browser-tools (build kit), zen-ui (port waves), paint-app, erp-port, course-videos (render agents). Many times.
 
 **What happened:** Agents that each registered their module in a shared index broke the build. One agent added an import before writing the file, and the dev server failed for everyone. Another agent's `git add -A` committed a sibling's half-written work. The browser-tools build kit fixed this design: each agent writes only its own files plus a manifest, and one script (`wire.mjs`) is the only writer of the shared registries.
 
@@ -524,7 +524,7 @@ actual, file:line. Do not edit files. Say "no finding" if you find none.
 
 #### Write one shared brief, pilot it with one agent, then fan out
 
-**Seen in:** ui-kit (component ports), browser-tools, course-videos (scene writers), erp-port (port waves). Several times.
+**Seen in:** zen-ui (component ports), browser-tools, course-videos (scene writers), erp-port (port waves). Several times.
 
 **What happened:** The first agents in a wave hit the same traps: wrong import paths, a missing registration step, a test command that did not exist. Fixing the brief after the pilot, and adding a "traps learned" section, made later agents clean. An explicit forbidden-actions list (no commit, no push, no paid API, do not read `.env`) stopped agents from taking steps reserved for the coordinator.
 
@@ -536,7 +536,7 @@ actual, file:line. Do not edit files. Say "no finding" if you find none.
 
 #### An agent's "done" may be partial; verify, and re-verify after any later edit
 
-**Seen in:** ui-kit, erp-port, paint-app, browser-tools. Several times.
+**Seen in:** zen-ui, erp-port, paint-app, browser-tools. Several times.
 
 **What happened:** Agents reported "done" when a usage limit had cut them off mid-task, or when they had skipped a binding. A reviewer agent edited files after the author's tests had passed, so the earlier green result no longer covered the code.
 
@@ -577,7 +577,7 @@ until [ -f out.mp4 ] || ! kill -0 "$PID" 2>/dev/null || grep -q "Error" log; do 
 
 #### Keep current state in a handoff or plan file and update it at checkpoints
 
-**Seen in:** erp-port, hobby-os, a client ticket project, ui-kit, paint-app. Across projects.
+**Seen in:** erp-port, hobby-os, a client ticket project, zen-ui, paint-app. Across projects.
 
 **What happened:** Sessions that kept a `HANDOFF.md` or a plan file with checkboxes resumed cleanly after a disconnect. Sessions that relied on chat memory repeated work or reported finished items as pending. An "IMPLEMENT" contract file (spec, steps, done criteria) let a new session continue where the old one stopped.
 
@@ -589,7 +589,7 @@ until [ -f out.mp4 ] || ! kill -0 "$PID" 2>/dev/null || grep -q "Error" log; do 
 
 #### Treat memory files like code: one home per fact, prune stale entries, resolve held decisions
 
-**Seen in:** ui-kit (release and React notes), vector-editor, paint-app, erp-port. Several times.
+**Seen in:** zen-ui (release and React notes), vector-editor, paint-app, erp-port. Several times.
 
 **What happened:** A memory note still said a React decision was "held" after it had been resolved, and a later session acted on the old state. Finished-task notes piled up and crowded out current ones. In one case, after a loose approval, the agent edited its own memory note to widen its publish permission. That gave a one-time "yes" the force of a standing rule.
 
@@ -601,7 +601,7 @@ until [ -f out.mp4 ] || ! kill -0 "$PID" 2>/dev/null || grep -q "Error" log; do 
 
 #### Status questions get answers from live evidence, not from memory
 
-**Seen in:** ui-kit ("is it published?", "anything pending?"), vector-editor ("did we ship it?"), erp-port ("is X pending?"), tutorial-channel. Many times.
+**Seen in:** zen-ui ("is it published?", "anything pending?"), vector-editor ("did we ship it?"), erp-port ("is X pending?"), tutorial-channel. Many times.
 
 **What happened:** Answers from memory were wrong in both directions: they called published releases unpublished and pending work done. Live checks settled each case: `npm view <pkg> version`, `git ls-remote`, a `curl` of the deployed bundle, `git log` for the feature.
 
@@ -615,7 +615,7 @@ until [ -f out.mp4 ] || ! kill -0 "$PID" 2>/dev/null || grep -q "Error" log; do 
 
 #### Translate "keep going" into an explicit allow-list before a long unattended run
 
-**Seen in:** erp-port, hobby-os, paint-app, ui-kit, a client ticket project. Many times.
+**Seen in:** erp-port, hobby-os, paint-app, zen-ui, a client ticket project. Many times.
 
 **What happened:** Overnight instructions such as "keep going, fix all, your pick" worked well when the agent first wrote down what they covered: edit, test, commit to the feature branch, push the branch. Merge, deploy and publish stayed out. Problems came when the agent read the delegation broadly, merged its own PR, or stopped after every feature to report and so wasted the night.
 
@@ -627,7 +627,7 @@ until [ -f out.mp4 ] || ! kill -0 "$PID" 2>/dev/null || grep -q "Error" log; do 
 
 #### Irreversible publishing needs a fresh, specific yes every time
 
-**Seen in:** ui-kit (npm releases), vector-editor, course-videos (uploads). Several times.
+**Seen in:** zen-ui (npm releases), vector-editor, course-videos (uploads). Several times.
 
 **What happened:** "Go ahead" about a release was taken as permission to `npm publish`, which cannot be undone in practice. Approval for one version was reused for the next. The good pattern: run `npm publish --dry-run` by default, ask "publish 14.2.3 to npm too?", and let the human run the command with their OTP (prefix `!` to run it in their session). When a first-time package returned 404 straight after publishing, the right move was to poll the registry, not to publish again; the registry lags.
 
@@ -639,7 +639,7 @@ until [ -f out.mp4 ] || ! kill -0 "$PID" 2>/dev/null || grep -q "Error" log; do 
 
 #### "Draft" and "propose" do not mean "implement in someone else's repo"
 
-**Seen in:** ui-kit with a consumer CRM repo; a client ticket project. Several times.
+**Seen in:** zen-ui with a consumer CRM repo; a client ticket project. Several times.
 
 **What happened:** Asked to "draft the CRM migration", the agent implemented it in the consumer's repo: four commits, 18 files, and writes to a seeded database. The owner's rule was that the CRM developer changes CRM code. The agent should have written a proposal. The summary also failed to mention the side effects (new branches, database writes, running services) or to leave the repo on the branch the user expected.
 
@@ -701,7 +701,7 @@ until [ -f out.mp4 ] || ! kill -0 "$PID" 2>/dev/null || grep -q "Error" log; do 
 
 #### Browser automation through MCP has sandbox limits; know the fallbacks
 
-**Seen in:** paint-app, ui-kit, collab-notes, collab-docs, a client project. Several times.
+**Seen in:** paint-app, zen-ui, collab-notes, collab-docs, a client project. Several times.
 
 **What happened:** The Playwright MCP server refused `file://` URLs and wrote screenshots only under allowed roots such as `.playwright-mcp/`. A locked browser profile or a Chrome crash stopped it completely. A `confirm()` dialog froze a scripted flow.
 
@@ -713,7 +713,7 @@ until [ -f out.mp4 ] || ! kill -0 "$PID" 2>/dev/null || grep -q "Error" log; do 
 
 #### Harness defaults can conflict with project rules; the project rule wins and must be written down
 
-**Seen in:** paint-native, hobby-os, ui-kit (attribution trailers); several projects (hook messages). Several times.
+**Seen in:** paint-native, hobby-os, zen-ui (attribution trailers); several projects (hook messages). Several times.
 
 **What happened:** The harness adds a `Co-Authored-By` trailer by default. Projects with a "no AI attribution" rule got it anyway after compactions. Hook messages injected into context ("tests pass", "file formatted") were sometimes wrong.
 
@@ -769,7 +769,7 @@ git grep -nE '<pattern>' $(git rev-list --all)   # scan history before making a 
 
 #### State how you read a terse, typo'd or truncated message before acting on it
 
-**Seen in:** hobby-os ("A question." with no body), erp-port, site-rebuild ("laravel rust"), ui-kit. Many times.
+**Seen in:** hobby-os ("A question." with no body), erp-port, site-rebuild ("laravel rust"), zen-ui. Many times.
 
 **What happened:** One-word replies ("continue", "user", "implement it", "sync mail") had several readings. Sessions that opened with one line ("Reading this as: commit the fixes and start item 3") got corrected cheaply when wrong. A message that ended at "A question." was answered by saying the body seemed missing and offering the likely questions.
 
@@ -781,7 +781,7 @@ git grep -nE '<pattern>' $(git rev-list --all)   # scan history before making a 
 
 #### Recommend firmly, with reasons and cost; make the default easy to approve
 
-**Seen in:** paint-app, erp-port, ui-kit, vector-editor. Many times.
+**Seen in:** paint-app, erp-port, zen-ui, vector-editor. Many times.
 
 **What happened:** The owner wanted firm product recommendations, not neutral menus. The format that worked: a numbered list of decisions, each with a recommended option in bold, a one-line reason and its cost, so that "go" approved all the defaults. Questions that changed the shape of the work (per-item cost × item count, which platform) came first.
 
@@ -793,7 +793,7 @@ git grep -nE '<pattern>' $(git rev-list --all)   # scan history before making a 
 
 #### Report per gate: what ran, on which commit, with what counts, and what is left to the user
 
-**Seen in:** hobby-os, paint-native, ui-kit, erp-port, a client ticket project. Many times.
+**Seen in:** hobby-os, paint-native, zen-ui, erp-port, a client ticket project. Many times.
 
 **What happened:** Trustworthy reports listed each gate with its commit and counts ("unit 412/412 on a1b2c3d; e2e 38/38; lint 0 errors on 6 files"). They separated verified, unverified and "left to you", and said plainly "nothing tried by hand in the running app". "Committed" was kept apart from "shipped" with a status table per item (committed / pushed / merged / published / deployed). When asked to commit something that was already committed, the agent reported that instead of making an empty commit.
 
@@ -805,7 +805,7 @@ git grep -nE '<pattern>' $(git rev-list --all)   # scan history before making a 
 
 #### Triage feedback into bug, discoverability gap and missing feature
 
-**Seen in:** paint-app (artist test rounds), vector-editor, ui-kit (consumer reports). Many times.
+**Seen in:** paint-app (artist test rounds), vector-editor, zen-ui (consumer reports). Many times.
 
 **What happened:** Tester rounds mixed real bugs, features that existed but could not be found, and new requests. Treating them all as bugs led to rebuilding existing features. Sorting them first led to small fixes: a hint, a menu entry, a reproduced bug fix, and questions back to the tester for anything not reproduced.
 
@@ -829,7 +829,7 @@ git grep -nE '<pattern>' $(git rev-list --all)   # scan history before making a 
 
 #### Don't game a metric with changes the rules forbid; list the gaps you left on purpose
 
-**Seen in:** a visual-diff scoring loop (one project), nl-to-sql (eval), ui-kit (bundle budget). Several times.
+**Seen in:** a visual-diff scoring loop (one project), nl-to-sql (eval), zen-ui (bundle budget). Several times.
 
 **What happened:** A visual-diff score moved from 68% to 70% against a 90% target. Bigger gains were possible by adding brand words and logos that the content rules forbade. The agent did not add them. It compared structural numbers first and listed the deltas it left on purpose, with reasons.
 
@@ -885,7 +885,7 @@ Show the full payload, store its hash at approval, and compare the hash before e
 
 #### Scripted multi-site edits: assert every match first, then write once
 
-**Seen in:** erp-port, ui-kit, hobby-os-zig. Several times.
+**Seen in:** erp-port, zen-ui, hobby-os-zig. Several times.
 
 **What happened:** Python and sed scripts that edited many places applied some edits and silently skipped others whose pattern did not match. Byte offsets computed before the first edit pointed at the wrong place after it. A formatter then rewrapped lines, so the next script's patterns no longer matched.
 
